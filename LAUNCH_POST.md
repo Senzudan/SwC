@@ -1,30 +1,18 @@
 # Guess what this change does
 
-A small Python change can alter an edge case, an exception, a return type, or the caller's data. See What Changes turns that uncertainty into a prediction exercise: inspect old and new functions, choose “same behaviour” or “different,” then run both and compare the evidence.
+A small Python edit can change edge cases, exceptions, return types, or mutate data. See What Changes asks a learner to guess first, then compares two function versions and shows sandbox evidence.
 
-The local prototype includes three examples and a paste-your-own path. It asks for a guess before running `compare`, then shows a differing input and both sandbox outputs, or says “No difference found in N tries.” Editing code resets the guess. Submitted code runs in isolated Docker containers. The FastAPI outer process runs on the host with no socket mount. An optional AI guess is requested only after the user's guess is locked. Two requested AI-assisted pairs were tried; AI returned `NOT TESTED` because provider configuration is missing, so no model API call was made.
+Choose one of three examples or paste old and new functions. Lock in “same behaviour” or “different”; then inspect the observed input and both outputs. The local FastAPI app runs on `127.0.0.1`; submitted Python runs only in the Docker sandbox. No public deployment or model calls are part of this verification.
 
-**Setup:** Python 3.12 and Docker are required. Install with `python -m pip install -e '.[test,web]'`, build with `docker build -t swc-python:phase0 .`, and launch locally using `python -m swc.webapp` at `http://127.0.0.1:8501`.
+**Setup:** Python 3.12 and Docker. From a clean clone, install `python -m pip install -e '.[test,web]'`, build `docker build -t swc-python:phase0 .`, run `python -m pytest -q`, then start `python -m swc.webapp` and open `http://127.0.0.1:8501`.
 
-Screenshot capture is still pending: headless Chrome returned a blank page and the host has no usable display capture. Placeholder:
+**Clean-clone check:** `45 passed in 34.66s`. All three built-in examples returned `DIFFERENT` in sandbox runs:
+- Clamp negatives: input `[-1]`, old `-1`, new `0`.
+- Keep unique order: input `[[0, -1]]`, old `[0, -1]`, new `[-1, 0]`.
+- Avoid input mutation: input `[[0, -1]]`; the comparison includes mutation evidence.
 
-```text
-+--------------------------------------------------+
-| Guess what this change does                      |
-| Old function             | New function         |
-| [paste code]             | [paste code]         |
-| Your guess: same / different                     |
-| [Lock in guess]  [Run comparison]                |
-| Verdict, differing input, old output, new output |
-+--------------------------------------------------+
-```
+**Benchmark caveats:** all 30 existing pair cases are invented. The recorded `22 DIFFERENT`, `8 NO DIFFERENCE FOUND`, `0 NOT TESTED` results are not a clean blind test because input generation changed after earlier scores were reviewed. `pair_04` and `pair_09` have incorrect `no_change` labels despite differing saved outputs. The 10 invented holdout cases have no labels, so their one-run results are not an accuracy score. AI prediction is not evaluated; no model was called.
 
-**Measured so far:** the app API passed 44 tests in 32.77 seconds. The two requested AI-assisted pairs both produced `DIFFERENT` sandbox findings and AI status `NOT TESTED`; one extra no-AI localhost smoke comparison was used to test Origin validation. All 30 pairs in `data/pairs/` are invented examples. The latest test run passed 44 tests in 32.77 seconds. Two app examples were tried: both returned `DIFFERENT`; AI returned `NOT TESTED` because provider configuration is absent. No further pairs were tried. The rerun on those 30 pairs recorded 22 `DIFFERENT`, 8 `NO DIFFERENCE FOUND`, and 0 `NOT TESTED`. This is not a clean blind test: input-generation rules changed after earlier scores were reviewed. The `no_change` labels for pair_04 and pair_09 are wrong; their observed outputs differ. Labels were not changed.
+**Limits:** generated inputs sample behavior; they do not prove equivalence. The app is local-only. User study results: ___ participants; ___ accuracy; ___ median time.
 
-**Holdout check:** all 10 cases in `data/holdout/` are invented examples. They were compared once; all 10 returned `DIFFERENT`. Their metadata contains no labels, so false alarms and misses cannot be scored. Raw evidence is in `data/holdout_results.json`.
-
-**Limits:** generated inputs sample behavior; they do not prove equivalence. Code needing filesystem access, extra packages, or network may not be supported. The app is local-only and is not approved for public deployment. AI prediction has not been evaluated. Student-study measurements: ___ participants; ___ accuracy; ___ time.
-
-**Product direction:** Nobody should accept a change they don't understand. Now: get students through single-function guess-then-run unaided. In 1–3 months, test a course exercise and common-mistakes view with repeat use by one lecturer or club. In 3–9 months, test a VS Code or pull-request check when people run it unprompted. Long term, validate a behavior-evidence layer for AI-agent changes, including willingness to pay.
-
-**Next:** complete local security review and a student study; evaluate AI prediction separately. No public deployment.
+**Next:** review the local sandbox threat model, collect licensed real cases with labels frozen before comparison, then run a consent-based student study. AI prediction evaluation requires explicit provider/budget approval.
