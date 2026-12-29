@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Guess what this change does</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="masthead"><span class="mark" aria-hidden="true">SWC</span><span>Code, observed</span></header>
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">A small experiment in understanding change</p>
+      <h1 id="title">Guess what this<br class="wide-break"> change does</h1>
+      <p class="dek">Read the two versions. Make a call. Then look at what actually happened.</p>
+    </section>
+
+    <section class="work-card" aria-label="Function comparison">
+      <div class="card-topline"><span>One function · two versions</span><span class="local-tag">LOCAL SANDBOX</span></div>
+      <label class="field-label" for="example">Start with an example</label>
+      <select id="example" aria-label="Choose an example">
+        <option value="custom">Paste your own</option>
+      </select>
+      <div class="code-grid">
+        <div class="code-field"><label class="field-label" for="old-code">Old version</label><textarea id="old-code" spellcheck="false" aria-label="Old function code"></textarea></div>
+        <div class="code-field"><label class="field-label" for="new-code">New version</label><textarea id="new-code" spellcheck="false" aria-label="New function code"></textarea></div>
+      </div>
+      <div class="detail-grid">
+        <div><label class="field-label" for="function-name">Function name</label><input id="function-name" value="f" autocomplete="off"></div>
+        <div><label class="field-label" for="intent">Stated intent <span class="optional">optional</span></label><input id="intent" autocomplete="off" placeholder="What was this change meant to do?"></div>
+      </div>
+      <fieldset class="guess-field">
+        <legend class="field-label">Your guess</legend>
+        <label class="choice"><input type="radio" name="guess" value="same behaviour"><span>Same behaviour</span></label>
+        <label class="choice"><input type="radio" name="guess" value="different"><span>Different</span></label>
+      </fieldset>
+      <div class="actions">
+        <button id="lock-guess" class="button button-primary" type="button">Lock in guess</button>
+        <button id="run" class="button button-secondary" type="button" disabled>Reveal what happened</button>
+      </div>
+      <label class="ai-opt-in"><input id="ai-opt-in" type="checkbox" disabled><span>Also ask AI for a guess <small>Only after your guess is locked. AI prediction is not evaluated.</small></span></label>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+      <section id="result" class="result" hidden aria-live="polite"></section>
+    </section>
+    <footer><span>See What Changes</span><span>Observed behavior, not a proof</span></footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

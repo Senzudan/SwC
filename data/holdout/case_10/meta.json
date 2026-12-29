@@ -1,0 +1,4 @@
+{
+  "source": "invented",
+  "intent": "Avoid changing the caller's dictionary while adding a default key."
+}

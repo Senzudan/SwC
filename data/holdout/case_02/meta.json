@@ -1,0 +1,4 @@
+{
+  "source": "invented",
+  "intent": "Return the first item, using None for an empty sequence."
+}

@@ -1,0 +1,18 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "surprise_change",
+  "intent": "Use the fallback only for None and preserve an explicit zero value.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      0
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      0
+    ]
+  }
+}

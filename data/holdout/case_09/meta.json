@@ -1,0 +1,4 @@
+{
+  "source": "invented",
+  "intent": "Return the integer quotient rounded down."
+}

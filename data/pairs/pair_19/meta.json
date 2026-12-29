@@ -1,0 +1,20 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "intended_change",
+  "intent": "Use floor division for negative values rather than truncating toward zero.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      -7,
+      3
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      -7,
+      3
+    ]
+  }
+}

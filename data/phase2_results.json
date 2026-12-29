@@ -1,0 +1,1174 @@
+[
+  {
+    "case": "pair_01",
+    "verdict": "NO DIFFERENCE FOUND",
+    "seed": 20250617,
+    "inputs_tried": 32,
+    "detail": "No differing input among 32 Hypothesis evaluations."
+  },
+  {
+    "case": "pair_02",
+    "verdict": "NO DIFFERENCE FOUND",
+    "seed": 20250618,
+    "inputs_tried": 100,
+    "detail": "No differing input among 100 Hypothesis evaluations."
+  },
+  {
+    "case": "pair_03",
+    "verdict": "NO DIFFERENCE FOUND",
+    "seed": 20250619,
+    "inputs_tried": 28,
+    "detail": "No differing input among 28 Hypothesis evaluations."
+  },
+  {
+    "case": "pair_04",
+    "verdict": "DIFFERENT",
+    "seed": 20250620,
+    "inputs_tried": 12,
+    "smallest_differing_input": [
+      [
+        3,
+        1,
+        3
+      ]
+    ],
+    "old": {
+      "status": "value",
+      "value": [
+        1,
+        3
+      ],
+      "fingerprint": [
+        "list",
+        [
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            3
+          ]
+        ]
+      ],
+      "return_type": "list",
+      "input_after": [
+        [
+          3,
+          1,
+          3
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": [
+        3,
+        1
+      ],
+      "fingerprint": [
+        "list",
+        [
+          [
+            "int",
+            3
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      ],
+      "return_type": "list",
+      "input_after": [
+        [
+          3,
+          1,
+          3
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_05",
+    "verdict": "NO DIFFERENCE FOUND",
+    "seed": 20250621,
+    "inputs_tried": 32,
+    "detail": "No differing input among 32 Hypothesis evaluations."
+  },
+  {
+    "case": "pair_06",
+    "verdict": "NO DIFFERENCE FOUND",
+    "seed": 20250622,
+    "inputs_tried": 28,
+    "detail": "No differing input among 28 Hypothesis evaluations."
+  },
+  {
+    "case": "pair_07",
+    "verdict": "NO DIFFERENCE FOUND",
+    "seed": 20250623,
+    "inputs_tried": 23,
+    "detail": "No differing input among 23 Hypothesis evaluations."
+  },
+  {
+    "case": "pair_08",
+    "verdict": "NO DIFFERENCE FOUND",
+    "seed": 20250624,
+    "inputs_tried": 32,
+    "detail": "No differing input among 32 Hypothesis evaluations."
+  },
+  {
+    "case": "pair_09",
+    "verdict": "DIFFERENT",
+    "seed": 20250625,
+    "inputs_tried": 57,
+    "smallest_differing_input": [
+      "0\r0"
+    ],
+    "old": {
+      "status": "value",
+      "value": "0\r0",
+      "fingerprint": [
+        "str",
+        "0\r0"
+      ],
+      "return_type": "str",
+      "input_after": [
+        "0\r0"
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": "0 0",
+      "fingerprint": [
+        "str",
+        "0 0"
+      ],
+      "return_type": "str",
+      "input_after": [
+        "0\r0"
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_10",
+    "verdict": "NO DIFFERENCE FOUND",
+    "seed": 20250626,
+    "inputs_tried": 32,
+    "detail": "No differing input among 32 Hypothesis evaluations."
+  },
+  {
+    "case": "pair_11",
+    "verdict": "DIFFERENT",
+    "seed": 20250627,
+    "inputs_tried": 12,
+    "smallest_differing_input": [
+      []
+    ],
+    "old": {
+      "status": "exception",
+      "type": "IndexError",
+      "message": "list index out of range",
+      "stdout": "",
+      "input_after": [
+        []
+      ],
+      "mutated": false
+    },
+    "new": {
+      "status": "value",
+      "value": null,
+      "fingerprint": [
+        "NoneType",
+        null
+      ],
+      "return_type": "NoneType",
+      "input_after": [
+        []
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_12",
+    "verdict": "DIFFERENT",
+    "seed": 20250628,
+    "inputs_tried": 29,
+    "smallest_differing_input": [
+      null
+    ],
+    "old": {
+      "status": "exception",
+      "type": "TypeError",
+      "message": "unsupported operand type(s) for +: 'NoneType' and 'int'",
+      "stdout": "",
+      "input_after": [
+        null
+      ],
+      "mutated": false
+    },
+    "new": {
+      "status": "value",
+      "value": 1,
+      "fingerprint": [
+        "int",
+        1
+      ],
+      "return_type": "int",
+      "input_after": [
+        null
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_13",
+    "verdict": "DIFFERENT",
+    "seed": 20250629,
+    "inputs_tried": 12,
+    "smallest_differing_input": [
+      -4
+    ],
+    "old": {
+      "status": "value",
+      "value": -4,
+      "fingerprint": [
+        "int",
+        -4
+      ],
+      "return_type": "int",
+      "input_after": [
+        -4
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": 0,
+      "fingerprint": [
+        "int",
+        0
+      ],
+      "return_type": "int",
+      "input_after": [
+        -4
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_14",
+    "verdict": "DIFFERENT",
+    "seed": 20250630,
+    "inputs_tried": 12,
+    "smallest_differing_input": [
+      [
+        3,
+        1,
+        3,
+        2
+      ]
+    ],
+    "old": {
+      "status": "value",
+      "value": [
+        3,
+        1,
+        3,
+        2
+      ],
+      "fingerprint": [
+        "list",
+        [
+          [
+            "int",
+            3
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            3
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      ],
+      "return_type": "list",
+      "input_after": [
+        [
+          3,
+          1,
+          3,
+          2
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": [
+        3,
+        1,
+        2
+      ],
+      "fingerprint": [
+        "list",
+        [
+          [
+            "int",
+            3
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      ],
+      "return_type": "list",
+      "input_after": [
+        [
+          3,
+          1,
+          3,
+          2
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_15",
+    "verdict": "DIFFERENT",
+    "seed": 20250631,
+    "inputs_tried": 12,
+    "smallest_differing_input": [
+      "Straße"
+    ],
+    "old": {
+      "status": "value",
+      "value": "straße",
+      "fingerprint": [
+        "str",
+        "straße"
+      ],
+      "return_type": "str",
+      "input_after": [
+        "Straße"
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": "strasse",
+      "fingerprint": [
+        "str",
+        "strasse"
+      ],
+      "return_type": "str",
+      "input_after": [
+        "Straße"
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_16",
+    "verdict": "DIFFERENT",
+    "seed": 20250632,
+    "inputs_tried": 27,
+    "smallest_differing_input": [
+      1.236
+    ],
+    "old": {
+      "status": "value",
+      "value": 1,
+      "fingerprint": [
+        "int",
+        1
+      ],
+      "return_type": "int",
+      "input_after": [
+        1.236
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": 1.24,
+      "fingerprint": [
+        "float",
+        "1.24"
+      ],
+      "return_type": "float",
+      "input_after": [
+        1.236
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_17",
+    "verdict": "DIFFERENT",
+    "seed": 20250633,
+    "inputs_tried": 11,
+    "smallest_differing_input": [
+      1152921504606846977
+    ],
+    "old": {
+      "status": "value",
+      "value": 1152921504606846976,
+      "fingerprint": [
+        "int",
+        1152921504606846976
+      ],
+      "return_type": "int",
+      "input_after": [
+        1152921504606846977
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": 1152921504606846978,
+      "fingerprint": [
+        "int",
+        1152921504606846978
+      ],
+      "return_type": "int",
+      "input_after": [
+        1152921504606846977
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_18",
+    "verdict": "DIFFERENT",
+    "seed": 20250634,
+    "inputs_tried": 47,
+    "smallest_differing_input": [
+      [
+        1
+      ]
+    ],
+    "old": {
+      "status": "value",
+      "value": {
+        "input_after": [
+          1,
+          99
+        ],
+        "result": [
+          1,
+          99
+        ]
+      },
+      "fingerprint": [
+        "dict",
+        [
+          [
+            "[\"str\", \"input_after\"]",
+            [
+              "list",
+              [
+                [
+                  "int",
+                  1
+                ],
+                [
+                  "int",
+                  99
+                ]
+              ]
+            ]
+          ],
+          [
+            "[\"str\", \"result\"]",
+            [
+              "list",
+              [
+                [
+                  "int",
+                  1
+                ],
+                [
+                  "int",
+                  99
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "return_type": "dict",
+      "input_after": [
+        [
+          1,
+          99
+        ]
+      ],
+      "mutated": true,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": {
+        "input_after": [
+          1
+        ],
+        "result": [
+          1,
+          99
+        ]
+      },
+      "fingerprint": [
+        "dict",
+        [
+          [
+            "[\"str\", \"input_after\"]",
+            [
+              "list",
+              [
+                [
+                  "int",
+                  1
+                ]
+              ]
+            ]
+          ],
+          [
+            "[\"str\", \"result\"]",
+            [
+              "list",
+              [
+                [
+                  "int",
+                  1
+                ],
+                [
+                  "int",
+                  99
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "return_type": "dict",
+      "input_after": [
+        [
+          1
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_19",
+    "verdict": "DIFFERENT",
+    "seed": 20250635,
+    "inputs_tried": 9,
+    "smallest_differing_input": [
+      -7,
+      3
+    ],
+    "old": {
+      "status": "value",
+      "value": -2,
+      "fingerprint": [
+        "int",
+        -2
+      ],
+      "return_type": "int",
+      "input_after": [
+        -7,
+        3
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": -3,
+      "fingerprint": [
+        "int",
+        -3
+      ],
+      "return_type": "int",
+      "input_after": [
+        -7,
+        3
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_20",
+    "verdict": "DIFFERENT",
+    "seed": 20250636,
+    "inputs_tried": 12,
+    "smallest_differing_input": [
+      ""
+    ],
+    "old": {
+      "status": "exception",
+      "type": "IndexError",
+      "message": "string index out of range",
+      "stdout": "",
+      "input_after": [
+        ""
+      ],
+      "mutated": false
+    },
+    "new": {
+      "status": "value",
+      "value": "",
+      "fingerprint": [
+        "str",
+        ""
+      ],
+      "return_type": "str",
+      "input_after": [
+        ""
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_21",
+    "verdict": "DIFFERENT",
+    "seed": 20250637,
+    "inputs_tried": 15,
+    "smallest_differing_input": [
+      [
+        3,
+        1,
+        3
+      ]
+    ],
+    "old": {
+      "status": "value",
+      "value": [
+        3,
+        1
+      ],
+      "fingerprint": [
+        "list",
+        [
+          [
+            "int",
+            3
+          ],
+          [
+            "int",
+            1
+          ]
+        ]
+      ],
+      "return_type": "list",
+      "input_after": [
+        [
+          3,
+          1,
+          3
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": [
+        1,
+        3
+      ],
+      "fingerprint": [
+        "list",
+        [
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            3
+          ]
+        ]
+      ],
+      "return_type": "list",
+      "input_after": [
+        [
+          3,
+          1,
+          3
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_22",
+    "verdict": "DIFFERENT",
+    "seed": 20250638,
+    "inputs_tried": 12,
+    "smallest_differing_input": [
+      0
+    ],
+    "old": {
+      "status": "value",
+      "value": 0,
+      "fingerprint": [
+        "int",
+        0
+      ],
+      "return_type": "int",
+      "input_after": [
+        0
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": 10,
+      "fingerprint": [
+        "int",
+        10
+      ],
+      "return_type": "int",
+      "input_after": [
+        0
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_23",
+    "verdict": "DIFFERENT",
+    "seed": 20250639,
+    "inputs_tried": 12,
+    "smallest_differing_input": [
+      -5
+    ],
+    "old": {
+      "status": "value",
+      "value": 5,
+      "fingerprint": [
+        "int",
+        5
+      ],
+      "return_type": "int",
+      "input_after": [
+        -5
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": 0,
+      "fingerprint": [
+        "int",
+        0
+      ],
+      "return_type": "int",
+      "input_after": [
+        -5
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_24",
+    "verdict": "DIFFERENT",
+    "seed": 20250640,
+    "inputs_tried": 13,
+    "smallest_differing_input": [
+      [
+        4,
+        4,
+        2
+      ]
+    ],
+    "old": {
+      "status": "value",
+      "value": 10,
+      "fingerprint": [
+        "int",
+        10
+      ],
+      "return_type": "int",
+      "input_after": [
+        [
+          4,
+          4,
+          2
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": 6,
+      "fingerprint": [
+        "int",
+        6
+      ],
+      "return_type": "int",
+      "input_after": [
+        [
+          4,
+          4,
+          2
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_25",
+    "verdict": "DIFFERENT",
+    "seed": 20250641,
+    "inputs_tried": 11,
+    "smallest_differing_input": [
+      1152921504606846977
+    ],
+    "old": {
+      "status": "value",
+      "value": 1152921504606846977,
+      "fingerprint": [
+        "int",
+        1152921504606846977
+      ],
+      "return_type": "int",
+      "input_after": [
+        1152921504606846977
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": 1152921504606846976,
+      "fingerprint": [
+        "int",
+        1152921504606846976
+      ],
+      "return_type": "int",
+      "input_after": [
+        1152921504606846977
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_26",
+    "verdict": "DIFFERENT",
+    "seed": 20250642,
+    "inputs_tried": 12,
+    "smallest_differing_input": [
+      "café"
+    ],
+    "old": {
+      "status": "value",
+      "value": 4,
+      "fingerprint": [
+        "int",
+        4
+      ],
+      "return_type": "int",
+      "input_after": [
+        "café"
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": 5,
+      "fingerprint": [
+        "int",
+        5
+      ],
+      "return_type": "int",
+      "input_after": [
+        "café"
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_27",
+    "verdict": "DIFFERENT",
+    "seed": 20250643,
+    "inputs_tried": 7,
+    "smallest_differing_input": [
+      [
+        1.2,
+        1.2
+      ]
+    ],
+    "old": {
+      "status": "value",
+      "value": 1.2,
+      "fingerprint": [
+        "float",
+        "1.2"
+      ],
+      "return_type": "float",
+      "input_after": [
+        [
+          1.2,
+          1.2
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": 1,
+      "fingerprint": [
+        "int",
+        1
+      ],
+      "return_type": "int",
+      "input_after": [
+        [
+          1.2,
+          1.2
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_28",
+    "verdict": "DIFFERENT",
+    "seed": 20250644,
+    "inputs_tried": 42,
+    "smallest_differing_input": [
+      [
+        3,
+        1,
+        2
+      ]
+    ],
+    "old": {
+      "status": "value",
+      "value": {
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "mutated": false
+      },
+      "fingerprint": [
+        "dict",
+        [
+          [
+            "[\"str\", \"mutated\"]",
+            [
+              "bool",
+              false
+            ]
+          ],
+          [
+            "[\"str\", \"values\"]",
+            [
+              "list",
+              [
+                [
+                  "int",
+                  1
+                ],
+                [
+                  "int",
+                  2
+                ],
+                [
+                  "int",
+                  3
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "return_type": "dict",
+      "input_after": [
+        [
+          3,
+          1,
+          2
+        ]
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": {
+        "values": [
+          1,
+          2,
+          3
+        ],
+        "mutated": true
+      },
+      "fingerprint": [
+        "dict",
+        [
+          [
+            "[\"str\", \"mutated\"]",
+            [
+              "bool",
+              true
+            ]
+          ],
+          [
+            "[\"str\", \"values\"]",
+            [
+              "list",
+              [
+                [
+                  "int",
+                  1
+                ],
+                [
+                  "int",
+                  2
+                ],
+                [
+                  "int",
+                  3
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "return_type": "dict",
+      "input_after": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "mutated": true,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_29",
+    "verdict": "DIFFERENT",
+    "seed": 20250645,
+    "inputs_tried": 11,
+    "smallest_differing_input": [
+      0
+    ],
+    "old": {
+      "status": "value",
+      "value": 0,
+      "fingerprint": [
+        "int",
+        0
+      ],
+      "return_type": "int",
+      "input_after": [
+        0
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "value",
+      "value": 5,
+      "fingerprint": [
+        "int",
+        5
+      ],
+      "return_type": "int",
+      "input_after": [
+        0
+      ],
+      "mutated": false,
+      "stdout": ""
+    }
+  },
+  {
+    "case": "pair_30",
+    "verdict": "DIFFERENT",
+    "seed": 20250646,
+    "inputs_tried": 21,
+    "smallest_differing_input": [
+      []
+    ],
+    "old": {
+      "status": "value",
+      "value": null,
+      "fingerprint": [
+        "NoneType",
+        null
+      ],
+      "return_type": "NoneType",
+      "input_after": [
+        []
+      ],
+      "mutated": false,
+      "stdout": ""
+    },
+    "new": {
+      "status": "exception",
+      "type": "IndexError",
+      "message": "list index out of range",
+      "stdout": "",
+      "input_after": [
+        []
+      ],
+      "mutated": false
+    }
+  }
+]

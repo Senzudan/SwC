@@ -1,0 +1,18 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "surprise_change",
+  "intent": "Count Unicode characters rather than their encoded UTF-8 bytes.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      "café"
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      "café"
+    ]
+  }
+}

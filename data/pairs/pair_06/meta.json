@@ -1,0 +1,13 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "no_change",
+  "intent": "Reverse a Unicode string using an iterator instead of slicing.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      "hé🙂"
+    ]
+  },
+  "difference_input": null
+}

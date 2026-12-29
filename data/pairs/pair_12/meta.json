@@ -1,0 +1,18 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "intended_change",
+  "intent": "Treat None as an omitted numeric value and use zero before incrementing.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      null
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      null
+    ]
+  }
+}

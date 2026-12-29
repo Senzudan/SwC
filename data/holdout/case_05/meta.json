@@ -1,0 +1,4 @@
+{
+  "source": "invented",
+  "intent": "Treat a missing optional count as zero."
+}

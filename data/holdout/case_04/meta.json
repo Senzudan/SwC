@@ -1,0 +1,4 @@
+{
+  "source": "invented",
+  "intent": "Make a shallow copy before sorting so the caller list stays unchanged."
+}

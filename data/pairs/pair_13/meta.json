@@ -1,0 +1,18 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "intended_change",
+  "intent": "Clamp negative inputs to zero instead of returning them unchanged.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      -4
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      -4
+    ]
+  }
+}

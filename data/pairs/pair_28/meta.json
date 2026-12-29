@@ -1,0 +1,26 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "surprise_change",
+  "intent": "Sort the values for output while also reporting whether the input was mutated.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      [
+        3,
+        1,
+        2
+      ]
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      [
+        3,
+        1,
+        2
+      ]
+    ]
+  }
+}

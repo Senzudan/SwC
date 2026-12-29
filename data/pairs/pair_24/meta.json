@@ -1,0 +1,26 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "surprise_change",
+  "intent": "Count every submitted item when calculating a total.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      [
+        4,
+        4,
+        2
+      ]
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      [
+        4,
+        4,
+        2
+      ]
+    ]
+  }
+}

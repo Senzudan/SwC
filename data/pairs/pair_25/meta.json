@@ -1,0 +1,18 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "surprise_change",
+  "intent": "Retain exact integer values while normalizing a very large input.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      1152921504606846977
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      1152921504606846977
+    ]
+  }
+}

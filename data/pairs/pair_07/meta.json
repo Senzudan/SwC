@@ -1,0 +1,13 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "no_change",
+  "intent": "Double a floating-point value with an equivalent addition.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      1.25
+    ]
+  },
+  "difference_input": null
+}
