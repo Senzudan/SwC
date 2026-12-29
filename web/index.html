@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Guess what a Python change does, then see what a sandboxed in-browser Python runtime actually observed.">
+  <title>Guess what this change does</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="masthead">
+      <span class="mark" aria-hidden="true">SWC</span>
+      <span class="masthead-title">Code, observed</span>
+      <span class="masthead-note">No server · no upload</span>
+    </header>
+
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">A small experiment in understanding change</p>
+      <h1 id="title">Guess what this<br class="wide-break"> change does</h1>
+      <p class="dek">Read the two versions. Commit to a guess. Then look at what actually happened — Python running in a sandbox inside this tab.</p>
+      <ul class="facts">
+        <li>Code never leaves this tab</li>
+        <li>Network blocked inside the sandbox</li>
+        <li>Worker killed after 6&nbsp;seconds</li>
+        <li>Fresh interpreter every run</li>
+      </ul>
+    </section>
+
+    <section class="work-card" aria-label="Function comparison">
+      <div class="card-topline">
+        <span>One function · two versions</span>
+        <span class="local-tag">IN-BROWSER PYTHON</span>
+      </div>
+
+      <label class="field-label" for="example">Start with an example</label>
+      <select id="example">
+        <option value="custom">Paste your own</option>
+      </select>
+
+      <div class="code-grid">
+        <div class="code-field">
+          <label class="field-label" for="old-code">Old version</label>
+          <textarea id="old-code" spellcheck="false" aria-label="Old function code"></textarea>
+        </div>
+        <div class="code-field">
+          <label class="field-label" for="new-code">New version</label>
+          <textarea id="new-code" spellcheck="false" aria-label="New function code"></textarea>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div>
+          <label class="field-label" for="function-name">Function name</label>
+          <input id="function-name" value="f" autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <label class="field-label" for="intent">Stated intent <span class="optional">optional</span></label>
+          <input id="intent" autocomplete="off" placeholder="What was this change meant to do?">
+        </div>
+      </div>
+
+      <fieldset class="guess-field">
+        <legend class="field-label">Your guess</legend>
+        <label class="choice"><input type="radio" name="guess" value="same behaviour"><span>Same behaviour</span></label>
+        <label class="choice"><input type="radio" name="guess" value="different"><span>Different</span></label>
+      </fieldset>
+
+      <div class="actions">
+        <button id="lock-guess" class="button button-primary" type="button">Lock in guess</button>
+        <button id="run" class="button button-secondary" type="button" disabled>Reveal what happened</button>
+      </div>
+
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+      <section id="result" class="result" aria-live="polite" hidden></section>
+    </section>
+
+    <section class="panel" aria-labelledby="verdicts-title">
+      <h2 id="verdicts-title">Three verdicts, three different claims</h2>
+      <dl class="verdicts">
+        <div>
+          <dt><span class="chip chip-different">DIFFERENT</span></dt>
+          <dd>A difference was observed. The input below is a reproduction.</dd>
+        </div>
+        <div>
+          <dt><span class="chip chip-same">NO DIFFERENCE FOUND</span></dt>
+          <dd>No difference was observed in the inputs that were tried. This is <strong>not proof of equivalence</strong> &mdash; a change that only shows up on an untried input looks exactly like this.</dd>
+        </div>
+        <div>
+          <dt><span class="chip chip-untested">NOT TESTED</span></dt>
+          <dd>The comparison could not be completed reliably — unsupported code, a crash outside your function, or a timeout. Treat it as unknown, never as safe.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="limits-title">
+      <h2 id="limits-title">What this prototype does not do</h2>
+      <ul class="limits-list">
+        <li>It compares <strong>one function, extracted by you</strong>. Real code brings imports, globals, classes, files and dependencies that this page cannot reconstruct.</li>
+        <li>It supports the Python standard library only. Anything needing a package, a file, a database or the network is reported as <strong>NOT TESTED</strong> rather than guessed at.</li>
+        <li>Finite inputs find differences; they never prove equivalence. No difference found means no difference <em>observed</em>.</li>
+        <li>A difference is not automatically a bug. You still have to judge whether the change was intended.</li>
+        <li>The in-browser runtime is not a formal isolation proof. It removes network access, terminates on timeout, and throws the whole interpreter away after each run — it is still the same browser process as this page.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>See what changes · early prototype</span>
+      <span>Python + Pyodide in a Web Worker</span>
+    </footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

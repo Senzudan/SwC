@@ -1,0 +1,332 @@
+{
+  "meta": {
+    "generated_at": "2026-12-29 19:31 UTC",
+    "reference_python": "3.11.2",
+    "pyodide_python": "3.12.7",
+    "cases": 40,
+    "pairs": 30,
+    "holdout": 10,
+    "inputs_per_case": 26,
+    "lockdown_runs": 40,
+    "lockdown_leaks": 0,
+    "seed": 20250617,
+    "max_examples": 18,
+    "docker": false
+  },
+  "verdicts": {
+    "reference": {
+      "DIFFERENT": 32,
+      "NO DIFFERENCE FOUND": 8
+    },
+    "pyodide": {
+      "DIFFERENT": 32,
+      "NO DIFFERENCE FOUND": 8
+    },
+    "agree": 40,
+    "cases": 40
+  },
+  "verdict_rows": [
+    {
+      "case": "pairs/pair_01",
+      "label": "no_change",
+      "reference": "NO DIFFERENCE FOUND",
+      "pyodide": "NO DIFFERENCE FOUND",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_02",
+      "label": "no_change",
+      "reference": "NO DIFFERENCE FOUND",
+      "pyodide": "NO DIFFERENCE FOUND",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_03",
+      "label": "no_change",
+      "reference": "NO DIFFERENCE FOUND",
+      "pyodide": "NO DIFFERENCE FOUND",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_04",
+      "label": "no_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_05",
+      "label": "no_change",
+      "reference": "NO DIFFERENCE FOUND",
+      "pyodide": "NO DIFFERENCE FOUND",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_06",
+      "label": "no_change",
+      "reference": "NO DIFFERENCE FOUND",
+      "pyodide": "NO DIFFERENCE FOUND",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_07",
+      "label": "no_change",
+      "reference": "NO DIFFERENCE FOUND",
+      "pyodide": "NO DIFFERENCE FOUND",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_08",
+      "label": "no_change",
+      "reference": "NO DIFFERENCE FOUND",
+      "pyodide": "NO DIFFERENCE FOUND",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_09",
+      "label": "no_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_10",
+      "label": "no_change",
+      "reference": "NO DIFFERENCE FOUND",
+      "pyodide": "NO DIFFERENCE FOUND",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_11",
+      "label": "intended_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_12",
+      "label": "intended_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_13",
+      "label": "intended_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_14",
+      "label": "intended_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_15",
+      "label": "intended_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_16",
+      "label": "intended_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_17",
+      "label": "intended_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_18",
+      "label": "intended_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_19",
+      "label": "intended_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_20",
+      "label": "intended_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_21",
+      "label": "surprise_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_22",
+      "label": "surprise_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_23",
+      "label": "surprise_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_24",
+      "label": "surprise_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_25",
+      "label": "surprise_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_26",
+      "label": "surprise_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_27",
+      "label": "surprise_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_28",
+      "label": "surprise_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_29",
+      "label": "surprise_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "pairs/pair_30",
+      "label": "surprise_change",
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "holdout/case_01",
+      "label": null,
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "holdout/case_02",
+      "label": null,
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "holdout/case_03",
+      "label": null,
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "holdout/case_04",
+      "label": null,
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "holdout/case_05",
+      "label": null,
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "holdout/case_06",
+      "label": null,
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "holdout/case_07",
+      "label": null,
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "holdout/case_08",
+      "label": null,
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "holdout/case_09",
+      "label": null,
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    },
+    {
+      "case": "holdout/case_10",
+      "label": null,
+      "reference": "DIFFERENT",
+      "pyodide": "DIFFERENT",
+      "agree": true
+    }
+  ],
+  "verdict_disagreements": [],
+  "runtime_disagreements": [],
+  "port_disagreements": [],
+  "end_to_end_disagreements": [],
+  "labels": {
+    "reference": {
+      "missed_differences": [],
+      "false_alarms": [
+        "pairs/pair_04",
+        "pairs/pair_09"
+      ]
+    },
+    "pyodide": {
+      "missed_differences": [],
+      "false_alarms": [
+        "pairs/pair_04",
+        "pairs/pair_09"
+      ]
+    },
+    "available": true
+  },
+  "evaluations": 2080
+}

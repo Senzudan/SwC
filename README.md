@@ -10,6 +10,76 @@ See What Changes is a local teaching prototype for understanding what a Python f
 - Runs submitted code only through Docker containers with `--network none`, a read-only filesystem, non-root UID, memory/process limits, and a five-second timeout.
 - The outer FastAPI app runs on the host at `127.0.0.1`; it does not run in an outer container or mount a Docker socket. Do not expose it publicly.
 
+## Two implementations in this repository
+
+| | Docker path (`src/swc/`) | Static Pyodide path (`web/`) |
+| --- | --- | --- |
+| Execution | one container per evaluation, `--network none`, read-only FS, 64 MiB, 32 pids, 5 s | Pyodide 0.27.8 (CPython 3.12.7) in a Web Worker, network blocked by CSP and runtime lockdown, 6 s watchdog, one worker per run |
+| Hosting | local FastAPI service on `127.0.0.1` | static files only; code never leaves the tab |
+| Comparison engine | Hypothesis + `find()` | deterministic seeded generator with an explicit edge battery |
+| Status | reference implementation; its tests need Docker | prototype; **not deployed** |
+
+The Pyodide path is documented in `docs/pyodide-prototype.md`, its product
+reasoning in `docs/product-response.md`, and its differential results in
+`docs/pyodide-differential-report.md`.
+
+## Static Pyodide prototype (no Docker)
+
+```sh
+npm install                          # pyodide 0.27.8 + jsdom for the page-logic test
+python3 tools/vendor_pyodide.py      # copies the 13 MiB runtime into web/vendor (gitignored)
+python3 tools/serve_web.py --port 8000 --allow-embedding
+# open http://127.0.0.1:8000
+```
+
+`--allow-embedding` relaxes only `frame-ancestors` so the page can be shown in a
+preview iframe; the deployable configuration keeps `frame-ancestors 'none'`. The
+worker script is served with its own stricter policy either way, so the network
+limit is the worker's, not the page's.
+
+Run the checks that do not need Docker:
+
+```sh
+python -m pytest tests/test_engine_contract.py tests/test_engine_parity.py \
+                 tests/test_web_csp.py tests/test_web_assets.py \
+                 tests/test_guard_host.py tests/test_web_runtime.py -q
+python tools/run_differential.py     # rewrites docs/pyodide-differential-report.md
+```
+
+Measured on this branch, in the environment described below:
+
+```text
+129 passed in 13.60s                   # engine, parity, CSP, asset audit, guard, node wrappers
+18/18 page-logic checks                # tools/ui_smoke.mjs (jsdom, stubbed worker)
+control 1 canary hit / 8 leaks         # tools/pyodide_probe.mjs, lockdown NOT applied
+locked  0 canary hits / 0 leaks        # same probe with lockdown applied, 11 probes blocked
+40/40 verdict agreement                # all 30 pairs + 10 holdout, 26 inputs each
+0 evidence disagreements               # 2,080 comparisons, host CPython 3.11 vs Pyodide 3.12.7
+```
+
+### Verification status of the Pyodide path
+
+| Check | Status |
+| --- | --- |
+| Evaluator matches the Docker container program on 37 evidence cases | executed, pass |
+| Served CSP (page and worker), MIME types, path traversal, single policy header | executed, pass |
+| Shipped JS fits that policy (no inline script, no absolute URLs, one fetch site) | executed, pass |
+| Network blocked inside real Pyodide, with a negative control | executed, pass |
+| Page logic: guess gate, three verdicts, 6 s timeout termination, one worker per run | executed, pass (jsdom) |
+| All 40 corpus cases, both implementations, every evidence field diffed | executed, 0 disagreements |
+| **Browser enforcement of the CSP on a real page with real Pyodide** | **not executed** — no Chromium binary was available in the build environment; `tools/verify_browser.mjs` is ready and must pass before any announcement |
+| Container isolation (read-only FS, memory/pids, capabilities) | not applicable to this path; unchanged Docker tests still need Docker |
+
+### Limits specific to this path
+
+- Standard library only. Anything else is reported as `NOT TESTED`, not guessed at.
+- No memory or CPU quota: the only resource control is the 6-second termination.
+- A Web Worker is not a security boundary against a browser exploit. The network,
+  process and native-code doors are closed and measured; the room is still the
+  user's browser.
+- Deterministic input generation is not Hypothesis. `inputs_tried` values are not
+  comparable between the two paths; verdicts and evidence are.
+
 ## Setup from a clean clone
 
 Requirements: Python 3.12 and Docker Engine.

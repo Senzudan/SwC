@@ -1,0 +1,21 @@
+{
+  "name": "see-what-changes-static",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Static Pyodide prototype of See What Changes.",
+  "type": "module",
+  "scripts": {
+    "vendor": "python3 tools/vendor_pyodide.py",
+    "serve": "python3 tools/serve_web.py",
+    "verify:corpus": "python3 tools/run_differential.py",
+    "verify:guard": "node tools/pyodide_probe.mjs",
+    "verify:browser": "node tools/verify_browser.mjs"
+  },
+  "dependencies": {
+    "pyodide": "0.27.8"
+  },
+  "devDependencies": {
+    "jsdom": "31.3.0",
+    "puppeteer-core": "24.10.2"
+  }
+}
