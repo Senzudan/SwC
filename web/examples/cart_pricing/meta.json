@@ -1,0 +1,71 @@
+{
+  "label": "Cart pricing",
+  "note": "The discount rate changed in pricing.py. One file prints the badge next to the total without printing the total itself.",
+  "entry": "invoice.invoice_summary",
+  "files": [
+    "cart.py",
+    "pricing.py",
+    "invoice.py",
+    "badge.py",
+    "formatting.py"
+  ],
+  "inputs": [
+    {
+      "args": [
+        [
+          [
+            20,
+            1
+          ],
+          [
+            60,
+            1
+          ]
+        ]
+      ],
+      "note": "Total 80 — below any discount threshold"
+    },
+    {
+      "args": [
+        [
+          [
+            100,
+            2
+          ]
+        ]
+      ],
+      "note": "Total 200 — inside the changed threshold"
+    }
+  ],
+  "claims": {
+    "static": {
+      "changed": [
+        "pricing.py"
+      ],
+      "linked": [
+        "badge.py",
+        "cart.py",
+        "invoice.py"
+      ],
+      "unknown": [],
+      "unaffected": [
+        "formatting.py"
+      ]
+    },
+    "observed": {
+      "changed": [
+        "cart.py",
+        "formatting.py",
+        "invoice.py",
+        "pricing.py"
+      ],
+      "same": [
+        "badge.py"
+      ],
+      "not_exercised": []
+    },
+    "linked_but_unaffected": [
+      "badge.py"
+    ]
+  }
+}

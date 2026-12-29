@@ -1,0 +1,264 @@
+{
+  "examples": [
+    {
+      "key": "cart_pricing",
+      "label": "Cart pricing",
+      "note": "The discount rate changed in pricing.py. One file prints the badge next to the total without printing the total itself.",
+      "entry": "invoice.invoice_summary",
+      "files": [
+        "badge.py",
+        "cart.py",
+        "formatting.py",
+        "invoice.py",
+        "pricing.py"
+      ],
+      "inputs": [
+        {
+          "args": [
+            [
+              [
+                20,
+                1
+              ],
+              [
+                60,
+                1
+              ]
+            ]
+          ],
+          "note": "Total 80 — below any discount threshold"
+        },
+        {
+          "args": [
+            [
+              [
+                100,
+                2
+              ]
+            ]
+          ],
+          "note": "Total 200 — inside the changed threshold"
+        }
+      ],
+      "claims": {
+        "static": {
+          "changed": [
+            "pricing.py"
+          ],
+          "linked": [
+            "badge.py",
+            "cart.py",
+            "invoice.py"
+          ],
+          "unknown": [],
+          "unaffected": [
+            "formatting.py"
+          ]
+        },
+        "observed": {
+          "changed": [
+            "cart.py",
+            "formatting.py",
+            "invoice.py",
+            "pricing.py"
+          ],
+          "same": [
+            "badge.py"
+          ],
+          "not_exercised": []
+        },
+        "linked_but_unaffected": [
+          "badge.py"
+        ]
+      },
+      "old": {
+        "badge.py": "\"\"\"The little word next to the total.\"\"\"\n\nfrom pricing import discount_for\n\n\ndef discount_badge(lines):\n    total = sum(price * quantity for price, quantity in lines)\n    if discount_for(total) > 0:\n        return \"discount\"\n    return \"none\"\n",
+        "cart.py": "\"\"\"Cart totals.\"\"\"\n\nfrom pricing import discount_for\n\n\ndef subtotal(lines):\n    return sum(price * quantity for price, quantity in lines)\n\n\ndef checkout_total(lines):\n    total = subtotal(lines)\n    return round(total - discount_for(total), 2)\n",
+        "formatting.py": "\"\"\"Currency formatting for anything that prints a total.\"\"\"\n\n\ndef money(amount):\n    return f\"${amount:,.2f}\"\n",
+        "invoice.py": "\"\"\"Invoice summary shown to the customer.\"\"\"\n\nfrom badge import discount_badge\nfrom cart import checkout_total\nfrom formatting import money\n\n\ndef invoice_total(lines):\n    return money(checkout_total(lines))\n\n\ndef invoice_summary(lines):\n    return f\"{invoice_total(lines)} ({discount_badge(lines)})\"\n",
+        "pricing.py": "\"\"\"Discount rules.\"\"\"\n\n\ndef discount_for(total):\n    if total >= 200:\n        return round(total * 0.10, 2)\n    return 0.0\n"
+      },
+      "new": {
+        "badge.py": "\"\"\"The little word next to the total.\"\"\"\n\nfrom pricing import discount_for\n\n\ndef discount_badge(lines):\n    total = sum(price * quantity for price, quantity in lines)\n    if discount_for(total) > 0:\n        return \"discount\"\n    return \"none\"\n",
+        "cart.py": "\"\"\"Cart totals.\"\"\"\n\nfrom pricing import discount_for\n\n\ndef subtotal(lines):\n    return sum(price * quantity for price, quantity in lines)\n\n\ndef checkout_total(lines):\n    total = subtotal(lines)\n    return round(total - discount_for(total), 2)\n",
+        "formatting.py": "\"\"\"Currency formatting for anything that prints a total.\"\"\"\n\n\ndef money(amount):\n    return f\"${amount:,.2f}\"\n",
+        "invoice.py": "\"\"\"Invoice summary shown to the customer.\"\"\"\n\nfrom badge import discount_badge\nfrom cart import checkout_total\nfrom formatting import money\n\n\ndef invoice_total(lines):\n    return money(checkout_total(lines))\n\n\ndef invoice_summary(lines):\n    return f\"{invoice_total(lines)} ({discount_badge(lines)})\"\n",
+        "pricing.py": "\"\"\"Discount rules.\"\"\"\n\n\ndef discount_for(total):\n    if total >= 200:\n        return round(total * 0.12, 2)\n    return 0.0\n"
+      }
+    },
+    {
+      "key": "date_formatting",
+      "label": "Date formatting",
+      "note": "The short date format changed in dates.py. The renderer picks its formatter out of a dict, so the call graph stops there.",
+      "entry": "mailer.reminder",
+      "files": [
+        "calendar_view.py",
+        "dates.py",
+        "formatters.py",
+        "mailer.py",
+        "render.py",
+        "static_page.py"
+      ],
+      "inputs": [
+        {
+          "args": [
+            {
+              "title": "Standup",
+              "style": "short",
+              "when": {
+                "year": 2026,
+                "month": 3,
+                "day": 7
+              }
+            }
+          ],
+          "note": "short style — the changed branch"
+        },
+        {
+          "args": [
+            {
+              "title": "Review",
+              "style": "long",
+              "when": {
+                "year": 2026,
+                "month": 3,
+                "day": 7
+              }
+            }
+          ],
+          "note": "long style — the untouched branch"
+        }
+      ],
+      "claims": {
+        "static": {
+          "changed": [
+            "dates.py"
+          ],
+          "linked": [
+            "calendar_view.py",
+            "formatters.py"
+          ],
+          "unknown": [
+            "mailer.py",
+            "render.py"
+          ],
+          "unaffected": [
+            "static_page.py"
+          ]
+        },
+        "observed": {
+          "changed": [
+            "dates.py",
+            "formatters.py",
+            "mailer.py",
+            "render.py"
+          ],
+          "same": [],
+          "not_exercised": [
+            "calendar_view.py",
+            "static_page.py"
+          ]
+        },
+        "linked_but_unaffected": []
+      },
+      "old": {
+        "calendar_view.py": "\"\"\"Month headers in the calendar list.\"\"\"\n\nfrom formatters import short_date\n\n\ndef month_header(when):\n    return short_date(when).upper()\n",
+        "dates.py": "\"\"\"Date formatting.\"\"\"\n\nMONTH_NAMES = {\n    1: \"Jan\", 2: \"Feb\", 3: \"Mar\", 4: \"Apr\", 5: \"May\", 6: \"Jun\",\n    7: \"Jul\", 8: \"Aug\", 9: \"Sep\", 10: \"Oct\", 11: \"Nov\", 12: \"Dec\",\n}\n\n\ndef format_date(when, style=\"short\"):\n    if style == \"short\":\n        return f\"{when['year']}-{when['month']:02d}-{when['day']:02d}\"\n    return f\"{when['day']}/{when['month']}/{when['year']}\"\n",
+        "formatters.py": "\"\"\"Named wrappers around the date formatter.\"\"\"\n\nfrom dates import format_date\n\n\ndef short_date(when):\n    return format_date(when, \"short\")\n\n\ndef long_date(when):\n    return format_date(when, \"long\")\n",
+        "mailer.py": "\"\"\"Reminder emails.\"\"\"\n\nfrom render import render_event\n\n\ndef reminder(event):\n    return f\"Reminder - {render_event(event)}\"\n",
+        "render.py": "\"\"\"Rendering that picks a formatter by name.\"\"\"\n\nfrom formatters import long_date, short_date\n\nFORMATTERS = {\"short\": short_date, \"long\": long_date}\n\n\ndef render_event(event):\n    formatter = FORMATTERS[event[\"style\"]]\n    return f\"{event['title']}: {formatter(event['when'])}\"\n",
+        "static_page.py": "\"\"\"A page that does not format dates at all.\"\"\"\n\nTITLE = \"Team\"\n\n\ndef heading(name):\n    return f\"{TITLE}: {name}\"\n"
+      },
+      "new": {
+        "calendar_view.py": "\"\"\"Month headers in the calendar list.\"\"\"\n\nfrom formatters import short_date\n\n\ndef month_header(when):\n    return short_date(when).upper()\n",
+        "dates.py": "\"\"\"Date formatting.\"\"\"\n\nMONTH_NAMES = {\n    1: \"Jan\", 2: \"Feb\", 3: \"Mar\", 4: \"Apr\", 5: \"May\", 6: \"Jun\",\n    7: \"Jul\", 8: \"Aug\", 9: \"Sep\", 10: \"Oct\", 11: \"Nov\", 12: \"Dec\",\n}\n\n\ndef format_date(when, style=\"short\"):\n    if style == \"short\":\n        return f\"{when['year']}-{when['month']}-{when['day']:02d}\"\n    return f\"{when['day']}/{when['month']}/{when['year']}\"\n",
+        "formatters.py": "\"\"\"Named wrappers around the date formatter.\"\"\"\n\nfrom dates import format_date\n\n\ndef short_date(when):\n    return format_date(when, \"short\")\n\n\ndef long_date(when):\n    return format_date(when, \"long\")\n",
+        "mailer.py": "\"\"\"Reminder emails.\"\"\"\n\nfrom render import render_event\n\n\ndef reminder(event):\n    return f\"Reminder - {render_event(event)}\"\n",
+        "render.py": "\"\"\"Rendering that picks a formatter by name.\"\"\"\n\nfrom formatters import long_date, short_date\n\nFORMATTERS = {\"short\": short_date, \"long\": long_date}\n\n\ndef render_event(event):\n    formatter = FORMATTERS[event[\"style\"]]\n    return f\"{event['title']}: {formatter(event['when'])}\"\n",
+        "static_page.py": "\"\"\"A page that does not format dates at all.\"\"\"\n\nTITLE = \"Team\"\n\n\ndef heading(name):\n    return f\"{TITLE}: {name}\"\n"
+      }
+    },
+    {
+      "key": "input_validation",
+      "label": "Input validation",
+      "note": "The email rule changed in validators.py. Fields are validated through getattr, so the call graph cannot say which validator runs.",
+      "entry": "forms.submit",
+      "files": [
+        "audit.py",
+        "fields.py",
+        "forms.py",
+        "messages.py",
+        "validators.py"
+      ],
+      "inputs": [
+        {
+          "args": [
+            {
+              "email": "ann@example"
+            }
+          ],
+          "note": "Address without a dotted domain"
+        },
+        {
+          "args": [
+            {
+              "email": "ann@example.com"
+            }
+          ],
+          "note": "Address that stays valid"
+        },
+        {
+          "args": [
+            {
+              "name": "Ann"
+            }
+          ],
+          "note": "A field whose validator did not change"
+        }
+      ],
+      "claims": {
+        "static": {
+          "changed": [
+            "validators.py"
+          ],
+          "linked": [],
+          "unknown": [
+            "audit.py",
+            "fields.py",
+            "forms.py"
+          ],
+          "unaffected": [
+            "messages.py"
+          ]
+        },
+        "observed": {
+          "changed": [
+            "fields.py",
+            "forms.py",
+            "messages.py",
+            "validators.py"
+          ],
+          "same": [],
+          "not_exercised": [
+            "audit.py"
+          ]
+        },
+        "linked_but_unaffected": []
+      },
+      "old": {
+        "audit.py": "\"\"\"Audit log wrapper around form submission.\"\"\"\n\nfrom forms import submit\n\n\ndef record(payload):\n    problems = submit(payload)\n    return {\"accepted\": not problems, \"problems\": len(problems)}\n",
+        "fields.py": "\"\"\"Turns a field name into the validator for that field.\"\"\"\n\nimport validators\n\n\ndef validate_field(name, value):\n    checker = getattr(validators, \"is_valid_\" + name)\n    return bool(checker(value))\n",
+        "forms.py": "\"\"\"Form submission.\"\"\"\n\nfrom fields import validate_field\nfrom messages import error_text\n\n\ndef submit(payload):\n    problems = []\n    for name, value in sorted(payload.items()):\n        if not validate_field(name, value):\n            problems.append(error_text(name))\n    return problems\n",
+        "messages.py": "\"\"\"Human-readable text for a rejected field.\"\"\"\n\nTEXTS = {\"email\": \"email looks wrong\", \"name\": \"name looks wrong\"}\n\n\ndef error_text(field):\n    return TEXTS.get(field, f\"{field} is invalid\")\n",
+        "validators.py": "\"\"\"Field validators.\"\"\"\n\n\ndef is_valid_email(value):\n    return isinstance(value, str) and \"@\" in value\n\n\ndef is_valid_name(value):\n    return isinstance(value, str) and len(value.strip()) > 0\n"
+      },
+      "new": {
+        "audit.py": "\"\"\"Audit log wrapper around form submission.\"\"\"\n\nfrom forms import submit\n\n\ndef record(payload):\n    problems = submit(payload)\n    return {\"accepted\": not problems, \"problems\": len(problems)}\n",
+        "fields.py": "\"\"\"Turns a field name into the validator for that field.\"\"\"\n\nimport validators\n\n\ndef validate_field(name, value):\n    checker = getattr(validators, \"is_valid_\" + name)\n    return bool(checker(value))\n",
+        "forms.py": "\"\"\"Form submission.\"\"\"\n\nfrom fields import validate_field\nfrom messages import error_text\n\n\ndef submit(payload):\n    problems = []\n    for name, value in sorted(payload.items()):\n        if not validate_field(name, value):\n            problems.append(error_text(name))\n    return problems\n",
+        "messages.py": "\"\"\"Human-readable text for a rejected field.\"\"\"\n\nTEXTS = {\"email\": \"email looks wrong\", \"name\": \"name looks wrong\"}\n\n\ndef error_text(field):\n    return TEXTS.get(field, f\"{field} is invalid\")\n",
+        "validators.py": "\"\"\"Field validators.\"\"\"\n\n\ndef is_valid_email(value):\n    if not isinstance(value, str) or \"@\" not in value:\n        return False\n    return \".\" in value.split(\"@\")[-1]\n\n\ndef is_valid_name(value):\n    return isinstance(value, str) and len(value.strip()) > 0\n"
+      }
+    }
+  ]
+}
