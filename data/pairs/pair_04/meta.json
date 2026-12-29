@@ -1,0 +1,18 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "no_change",
+  "intent": "Return unique values in sorted order using equivalent approaches for sorted input.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      [
+        1,
+        2,
+        2,
+        4
+      ]
+    ]
+  },
+  "difference_input": null
+}

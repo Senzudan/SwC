@@ -1,0 +1,26 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "surprise_change",
+  "intent": "Remove duplicates without changing the original first-seen ordering.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      [
+        3,
+        1,
+        3
+      ]
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      [
+        3,
+        1,
+        3
+      ]
+    ]
+  }
+}

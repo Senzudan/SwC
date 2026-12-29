@@ -1,0 +1,4 @@
+{
+  "source": "invented",
+  "intent": "Keep each distinct integer once and preserve first appearance."
+}

@@ -1,0 +1,4 @@
+{
+  "source": "invented",
+  "intent": "Clamp a measurement to the inclusive zero-to-one interval."
+}

@@ -1,0 +1,18 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "surprise_change",
+  "intent": "Return a nonnegative distance for negative values.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      -5
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      -5
+    ]
+  }
+}

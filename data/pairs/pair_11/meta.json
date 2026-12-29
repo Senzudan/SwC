@@ -1,0 +1,18 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "intended_change",
+  "intent": "Return None rather than raising when asked for the first element of an empty list.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      []
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      []
+    ]
+  }
+}

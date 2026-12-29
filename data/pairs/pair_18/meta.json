@@ -1,0 +1,22 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "intended_change",
+  "intent": "Append a marker to a copied list so the caller's input remains unchanged; report both states.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      [
+        1
+      ]
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      [
+        1
+      ]
+    ]
+  }
+}

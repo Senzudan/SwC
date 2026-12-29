@@ -1,0 +1,4 @@
+{
+  "source": "invented",
+  "intent": "Remove only ASCII spaces from both ends."
+}

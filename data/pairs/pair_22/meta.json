@@ -1,0 +1,18 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "surprise_change",
+  "intent": "Use a default only when the input is absent, while preserving an explicit zero.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      0
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      0
+    ]
+  }
+}

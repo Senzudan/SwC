@@ -1,0 +1,4 @@
+{
+  "source": "invented",
+  "intent": "Return an exact average without rounding."
+}

@@ -1,0 +1,13 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "no_change",
+  "intent": "Normalize whitespace in an all-whitespace string.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      "   "
+    ]
+  },
+  "difference_input": null
+}

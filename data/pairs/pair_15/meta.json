@@ -1,0 +1,18 @@
+{
+  "source": "invented",
+  "source_detail": "Invented synthetic example; not derived from an external repository.",
+  "label": "intended_change",
+  "intent": "Use Unicode case folding for case-insensitive matching.",
+  "input": {
+    "function_name": "f",
+    "args": [
+      "Straße"
+    ]
+  },
+  "difference_input": {
+    "function_name": "f",
+    "args": [
+      "Straße"
+    ]
+  }
+}

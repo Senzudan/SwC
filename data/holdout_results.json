@@ -1,0 +1,505 @@
+{
+  "summary": {
+    "cases_run": 10,
+    "run_once_per_case": true,
+    "verdict_counts": {
+      "DIFFERENT": 10,
+      "NO DIFFERENCE FOUND": 0,
+      "NOT TESTED": 0
+    },
+    "misses_and_false_alarms": "Not scored: holdout meta.json files contain no labels.",
+    "all_cases_are_invented": true,
+    "seed_base": 20250617
+  },
+  "predictions": [
+    {
+      "case": "case_01",
+      "verdict": "DIFFERENT",
+      "seed": 20250617,
+      "inputs_tried": 11,
+      "smallest_differing_input": [
+        "Straße"
+      ],
+      "old": {
+        "status": "value",
+        "value": "straße",
+        "fingerprint": [
+          "str",
+          "straße"
+        ],
+        "return_type": "str",
+        "input_after": [
+          "Straße"
+        ],
+        "mutated": false,
+        "stdout": ""
+      },
+      "new": {
+        "status": "value",
+        "value": "strasse",
+        "fingerprint": [
+          "str",
+          "strasse"
+        ],
+        "return_type": "str",
+        "input_after": [
+          "Straße"
+        ],
+        "mutated": false,
+        "stdout": ""
+      }
+    },
+    {
+      "case": "case_02",
+      "verdict": "DIFFERENT",
+      "seed": 20250618,
+      "inputs_tried": 13,
+      "smallest_differing_input": [
+        []
+      ],
+      "old": {
+        "status": "exception",
+        "type": "IndexError",
+        "message": "list index out of range",
+        "stdout": "",
+        "input_after": [
+          []
+        ],
+        "mutated": false
+      },
+      "new": {
+        "status": "value",
+        "value": null,
+        "fingerprint": [
+          "NoneType",
+          null
+        ],
+        "return_type": "NoneType",
+        "input_after": [
+          []
+        ],
+        "mutated": false,
+        "stdout": ""
+      }
+    },
+    {
+      "case": "case_03",
+      "verdict": "DIFFERENT",
+      "seed": 20250619,
+      "inputs_tried": 21,
+      "smallest_differing_input": [
+        -0.25
+      ],
+      "old": {
+        "status": "value",
+        "value": -0.25,
+        "fingerprint": [
+          "float",
+          "-0.25"
+        ],
+        "return_type": "float",
+        "input_after": [
+          -0.25
+        ],
+        "mutated": false,
+        "stdout": ""
+      },
+      "new": {
+        "status": "value",
+        "value": 0.0,
+        "fingerprint": [
+          "float",
+          "0.0"
+        ],
+        "return_type": "float",
+        "input_after": [
+          -0.25
+        ],
+        "mutated": false,
+        "stdout": ""
+      }
+    },
+    {
+      "case": "case_04",
+      "verdict": "DIFFERENT",
+      "seed": 20250620,
+      "inputs_tried": 12,
+      "smallest_differing_input": [
+        [
+          3,
+          1
+        ]
+      ],
+      "old": {
+        "status": "value",
+        "value": [
+          1,
+          3
+        ],
+        "fingerprint": [
+          "list",
+          [
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              3
+            ]
+          ]
+        ],
+        "return_type": "list",
+        "input_after": [
+          [
+            1,
+            3
+          ]
+        ],
+        "mutated": true,
+        "stdout": ""
+      },
+      "new": {
+        "status": "value",
+        "value": [
+          1,
+          3
+        ],
+        "fingerprint": [
+          "list",
+          [
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              3
+            ]
+          ]
+        ],
+        "return_type": "list",
+        "input_after": [
+          [
+            3,
+            1
+          ]
+        ],
+        "mutated": false,
+        "stdout": ""
+      }
+    },
+    {
+      "case": "case_05",
+      "verdict": "DIFFERENT",
+      "seed": 20250621,
+      "inputs_tried": 30,
+      "smallest_differing_input": [
+        null
+      ],
+      "old": {
+        "status": "exception",
+        "type": "TypeError",
+        "message": "unsupported operand type(s) for +: 'NoneType' and 'int'",
+        "stdout": "",
+        "input_after": [
+          null
+        ],
+        "mutated": false
+      },
+      "new": {
+        "status": "value",
+        "value": 1,
+        "fingerprint": [
+          "int",
+          1
+        ],
+        "return_type": "int",
+        "input_after": [
+          null
+        ],
+        "mutated": false,
+        "stdout": ""
+      }
+    },
+    {
+      "case": "case_06",
+      "verdict": "DIFFERENT",
+      "seed": 20250622,
+      "inputs_tried": 11,
+      "smallest_differing_input": [
+        "\t x \n"
+      ],
+      "old": {
+        "status": "value",
+        "value": "x",
+        "fingerprint": [
+          "str",
+          "x"
+        ],
+        "return_type": "str",
+        "input_after": [
+          "\t x \n"
+        ],
+        "mutated": false,
+        "stdout": ""
+      },
+      "new": {
+        "status": "value",
+        "value": "\t x \n",
+        "fingerprint": [
+          "str",
+          "\t x \n"
+        ],
+        "return_type": "str",
+        "input_after": [
+          "\t x \n"
+        ],
+        "mutated": false,
+        "stdout": ""
+      }
+    },
+    {
+      "case": "case_07",
+      "verdict": "DIFFERENT",
+      "seed": 20250623,
+      "inputs_tried": 12,
+      "smallest_differing_input": [
+        [
+          3,
+          1,
+          3
+        ]
+      ],
+      "old": {
+        "status": "value",
+        "value": 2.3,
+        "fingerprint": [
+          "float",
+          "2.3"
+        ],
+        "return_type": "float",
+        "input_after": [
+          [
+            3,
+            1,
+            3
+          ]
+        ],
+        "mutated": false,
+        "stdout": ""
+      },
+      "new": {
+        "status": "value",
+        "value": 2.3333333333333335,
+        "fingerprint": [
+          "float",
+          "2.3333333333333335"
+        ],
+        "return_type": "float",
+        "input_after": [
+          [
+            3,
+            1,
+            3
+          ]
+        ],
+        "mutated": false,
+        "stdout": ""
+      }
+    },
+    {
+      "case": "case_08",
+      "verdict": "DIFFERENT",
+      "seed": 20250624,
+      "inputs_tried": 14,
+      "smallest_differing_input": [
+        [
+          2,
+          2,
+          1
+        ]
+      ],
+      "old": {
+        "status": "value",
+        "value": [
+          2,
+          1
+        ],
+        "fingerprint": [
+          "list",
+          [
+            [
+              "int",
+              2
+            ],
+            [
+              "int",
+              1
+            ]
+          ]
+        ],
+        "return_type": "list",
+        "input_after": [
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        "mutated": false,
+        "stdout": ""
+      },
+      "new": {
+        "status": "value",
+        "value": [
+          1,
+          2
+        ],
+        "fingerprint": [
+          "list",
+          [
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              2
+            ]
+          ]
+        ],
+        "return_type": "list",
+        "input_after": [
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        "mutated": false,
+        "stdout": ""
+      }
+    },
+    {
+      "case": "case_09",
+      "verdict": "DIFFERENT",
+      "seed": 20250625,
+      "inputs_tried": 6,
+      "smallest_differing_input": [
+        -5,
+        2
+      ],
+      "old": {
+        "status": "value",
+        "value": -2,
+        "fingerprint": [
+          "int",
+          -2
+        ],
+        "return_type": "int",
+        "input_after": [
+          -5,
+          2
+        ],
+        "mutated": false,
+        "stdout": ""
+      },
+      "new": {
+        "status": "value",
+        "value": -3,
+        "fingerprint": [
+          "int",
+          -3
+        ],
+        "return_type": "int",
+        "input_after": [
+          -5,
+          2
+        ],
+        "mutated": false,
+        "stdout": ""
+      }
+    },
+    {
+      "case": "case_10",
+      "verdict": "DIFFERENT",
+      "seed": 20250626,
+      "inputs_tried": 19,
+      "smallest_differing_input": [
+        {
+          "x": 1
+        }
+      ],
+      "old": {
+        "status": "value",
+        "value": {
+          "x": 1,
+          "mode": "safe"
+        },
+        "fingerprint": [
+          "dict",
+          [
+            [
+              "[\"str\", \"mode\"]",
+              [
+                "str",
+                "safe"
+              ]
+            ],
+            [
+              "[\"str\", \"x\"]",
+              [
+                "int",
+                1
+              ]
+            ]
+          ]
+        ],
+        "return_type": "dict",
+        "input_after": [
+          {
+            "x": 1,
+            "mode": "safe"
+          }
+        ],
+        "mutated": true,
+        "stdout": ""
+      },
+      "new": {
+        "status": "value",
+        "value": {
+          "x": 1,
+          "mode": "safe"
+        },
+        "fingerprint": [
+          "dict",
+          [
+            [
+              "[\"str\", \"mode\"]",
+              [
+                "str",
+                "safe"
+              ]
+            ],
+            [
+              "[\"str\", \"x\"]",
+              [
+                "int",
+                1
+              ]
+            ]
+          ]
+        ],
+        "return_type": "dict",
+        "input_after": [
+          {
+            "x": 1
+          }
+        ],
+        "mutated": false,
+        "stdout": ""
+      }
+    }
+  ]
+}
