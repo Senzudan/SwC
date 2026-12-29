@@ -1,0 +1,133 @@
+"""Static audit of what the page ships.
+
+A Content-Security-Policy is only useful if the shipped code fits inside it. These
+assertions keep the two in step: no inline script (the page policy forbids it), no
+cross-origin URL anywhere (the worker policy forbids it), exactly one network call
+site in the worker (the runtime itself), lockdown strictly before any submitted
+code runs, and a hard timeout path that terminates the worker.
+"""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+
+INDEX = (WEB / "index.html").read_text(encoding="utf-8")
+APP = (WEB / "app.js").read_text(encoding="utf-8")
+WORKER = (WEB / "worker.js").read_text(encoding="utf-8")
+ENGINE = (WEB / "py" / "swc_engine.py").read_text(encoding="utf-8")
+GUARD = (WEB / "py" / "swc_guard.py").read_text(encoding="utf-8")
+
+
+def test_page_has_no_inline_script_or_handlers():
+    assert INDEX.count("<script") == 1
+    assert '<script src="/app.js">' in INDEX
+    for pattern in ("onclick=", "onload=", "onsubmit=", "oninput=", "javascript:"):
+        assert pattern not in INDEX, pattern
+
+
+def test_page_and_scripts_reference_no_external_origin():
+    for name, text in (("index.html", INDEX), ("app.js", APP), ("worker.js", WORKER)):
+        assert not re.search(r"https?://", text), f"{name} mentions an absolute URL"
+        assert "//cdn" not in text, name
+
+
+def test_worker_fetches_only_the_local_runtime():
+    calls = re.findall(r"fetch\(([^)]*)\)", WORKER)
+    assert calls, "worker should load its runtime from the app origin"
+    for call in calls:
+        assert "loadText(" in call or "url" in call
+    assert "PYODIDE_DIR = '/vendor/pyodide/'" in WORKER
+    assert "'/py/swc_engine.py'" in WORKER and "'/py/swc_guard.py'" in WORKER
+
+
+def test_lockdown_happens_before_any_submitted_code_runs():
+    boot = WORKER.index("function boot()")
+    lockdown = WORKER.index("swc_guard.lock_down()", boot)
+    compare_call = WORKER.index("swc_engine.compare_json(SWC_REQUEST_JSON)")
+    assert lockdown < compare_call
+    # The engine is imported first only so its own stdlib imports are not refused
+    # by the audit hook; there is a comment saying so at the call site.
+    engine_import = WORKER.index("import json, swc_engine")
+    assert engine_import < lockdown
+
+
+def test_worker_verifies_its_own_lockdown_and_reports_leaks():
+    assert "swc_guard.probe()" in WORKER
+    assert "network_probe" in WORKER
+    assert "leaked" in WORKER
+    assert "sandbox network lockdown reported a leak" in APP
+
+
+def test_guard_blocks_network_process_and_native_code():
+    assert "sys.addaudithook" in GUARD
+    for module in ("socket", "urllib", "pyodide.http", "subprocess", "ctypes"):
+        assert f'"{module}"' in GUARD, module
+    for event in ("os.system", "subprocess.Popen", "ctypes.dlopen"):
+        assert f'"{event}"' in GUARD, event
+    for api in ("fetch", "XMLHttpRequest", "WebSocket", "importScripts", "sendBeacon"):
+        assert api in GUARD, api
+    assert "pyodide.ffi import run_js" in GUARD
+
+
+def test_engine_has_no_network_or_process_imports():
+    for module in ("socket", "ssl", "urllib", "http.client", "subprocess", "ctypes", "asyncio"):
+        assert f"import {module}" not in ENGINE, module
+        assert f"from {module}" not in ENGINE, module
+
+
+def test_every_run_gets_a_new_worker_and_the_old_one_is_terminated():
+    assert "RUN_TIMEOUT_MS = 6000" in APP
+    assert "worker.terminate()" in APP
+    assert "pool.take()" in APP
+    assert "pool.discard(worker)" in APP
+    # discard() must be on the completion path, not only on the timeout path.
+    finish = APP[APP.index("const finish = (result) => {"):APP.index("const timer = setTimeout")]
+    assert "pool.discard(worker)" in finish
+
+
+def test_timeout_produces_not_tested_and_terminates_the_worker():
+    timer_block = APP[APP.index("const timer = setTimeout"):APP.index("const onMessage =")]
+    assert "verdict: 'NOT TESTED'" in timer_block
+    assert "terminated: true" in timer_block
+    assert "finish({" in timer_block
+    assert "worker terminated" in APP
+
+
+def test_three_verdicts_and_the_no_proof_caveat_are_visible_to_the_user():
+    for text in ("DIFFERENT", "NO DIFFERENCE FOUND", "NOT TESTED"):
+        assert text in INDEX
+    assert "not proof of equivalence" in INDEX
+    assert "not proof of equivalence" in APP
+    assert "Unknown is not the same as safe" in APP
+
+
+def test_guess_must_be_locked_before_running_and_edits_clear_it():
+    assert 'runButton.disabled = false' in APP
+    lock_handler = APP[APP.index("lockButton.addEventListener"):APP.index("runButton.addEventListener")]
+    assert "if (!selected)" in lock_handler
+    assert "lockedFingerprint = fingerprint()" in lock_handler
+    assert "resetGuess(" in APP
+    assert "your guess and any previous result were cleared" in APP
+
+
+def test_examples_match_the_docker_prototype():
+    """The three built-in examples must stay identical to src/swc/webapp.py."""
+    reference = (ROOT / "src" / "swc" / "webapp.py").read_text(encoding="utf-8")
+    for snippet in ("return max(0, value)", "return sorted(set(items))", "return sorted(items)"):
+        assert snippet in reference
+        assert snippet in APP
+
+
+def test_built_page_references_the_vendored_runtime():
+    assert "loadPyodide" in WORKER
+    assert "indexURL: PYODIDE_DIR" in WORKER
+    manifest = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    assert manifest["dependencies"]["pyodide"] == "0.27.8", (
+        "Pyodide 0.27.x is CPython 3.12, the same minor version as the Docker image "
+        "(python:3.12-slim); changing it changes comparison semantics"
+    )
