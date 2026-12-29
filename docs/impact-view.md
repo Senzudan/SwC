@@ -59,6 +59,59 @@ The four cases worth looking at, all asserted in `tests/test_impact_analysis.py`
   `input_validation/fields.py` is the same story with
   `getattr(validators, "is_valid_" + name)`.
 
+## The `swc diff` command
+
+The page shows the same report for the three prepared projects. `tools/swc_diff.py`
+prints it for any project of the same shape, from a prepared pair or from two git
+revisions:
+
+```sh
+python tools/swc_diff.py --pair web/examples/cart_pricing
+python tools/swc_diff.py --pair web/examples/cart_pricing --json /tmp/cart.json
+python tools/swc_diff.py --repo . --base HEAD~1 --head HEAD --dir web/examples/cart_pricing/new
+python tools/swc_diff.py --repo . --base HEAD~1 --head HEAD --dir path/to/flat/project \
+    --spec runs.json --sandbox pyodide --fail-on-observed
+```
+
+- `--pair DIR` reads `meta.json` plus the `old/` and `new/` trees, exactly as the
+  page's bundle does.
+- `--repo/--base/--head/--dir` reads both revisions through `git show`, so the
+  working tree is never consulted, and the directory must be flat (the project's
+  parser resolves sibling modules only).
+- `--spec runs.json` supplies prepared runs: `{"runs": [{"entry": "cart.checkout_total",
+  "inputs": [[[200]]], "note": "one cart"}]}`. `inputs` is a list of argument lists;
+  each run is called once per revision with a JSON copy of its arguments.
+- `--sandbox auto|host|pyodide` chooses where both revisions execute. `auto` prefers
+  the vendored Pyodide, because that is where student code runs; `host` skips the
+  browser runtime for a faster loop.
+- `--json PATH` writes the same document the page renders. `--fail-on-observed`
+  exits 1 when at least one file's recording differs — the honest "did my change
+  alter behaviour" gate for a demo, not a CI verdict.
+
+The report uses one line per fact, and the words mean exactly what they mean on the
+page:
+
+| Line | What it asserts |
+| --- | --- |
+| `STATIC CHANGED` | This file defines a function whose source changed, or its module-level code changed. A deleted file is also `CHANGED`. |
+| `STATIC LINKED` | A resolved call path from here reaches a changed function. The path is printed. |
+| `STATIC UNKNOWN` | Something on the way could not be resolved, so "unaffected" would be a guess — including an import of a module that no longer exists, which fails before any call happens. |
+| `STATIC UNAFFECTED` | Every call the analyser saw resolved, and none reaches the change. |
+| `IMPORTS` / `IMPORTED-BY` | File-level import edges, direct and indirect, unioned across both revisions. **A lead, not evidence.** |
+| `CALLS` | The resolved call path found in each revision. **A lead.** |
+| `OBSERVED DIFFERENT` / `SAME` | Both revisions really ran on the prepared inputs and the recordings did (or did not) differ. **This is the evidence.** |
+| `OBSERVED NOT EXERCISED` / `NOT TESTED` | No recording entered this file, or no run touched the project at all. Neither. |
+
+Two lines are printed under every report: *"Observed is evidence. IMPORTS and CALLS
+are leads. NOT TESTED is neither."* and *"Not complete impact coverage: prepared runs
+and resolved call sites only."* They are not decoration — they are the difference
+between this command and a tool that would tell a student their change is safe.
+
+A run that raises on both revisions is reported as `Raised: … raised TypeError on both
+revisions — not evidence either way` rather than being turned into a `SAME` verdict.
+An import edge is not a call: `cart_pricing` prints `badge.py` as `LINKED` and
+`SAME` in the same block, which is the whole point of keeping the two answers apart.
+
 ## How the static analysis works
 
 `web/py/swc_project.py` parses both trees with `ast` and builds a per-function call
@@ -127,6 +180,8 @@ reported as `old … / new …` with the input it came from. `sys.settrace` (rat
 
 ```sh
 python -m pytest tests/test_impact_analysis.py tests/test_impact_examples.py -q   # 78 checks
+python -m pytest tests/test_swc_diff_static.py tests/test_swc_diff_report.py \
+    tests/test_swc_diff_git.py -q                                                 # 22 checks
 node tools/impact_smoke.mjs                       # 33 DOM checks (jsdom, stubbed worker)
 node tools/pyodide_impact_runner.mjs              # all three projects inside Pyodide
 node tools/pyodide_worker_impact.mjs cart_pricing # web/worker.js itself, globals shimmed
@@ -141,7 +196,14 @@ Measured on this branch:
 3/3 projects identical    host CPython 3.11.2 vs Pyodide 3.12.7 (audit hook installed)
 worker glue               statuses booting → running, result identical to the engine's,
                           network probes leaked: 0, JS globals shadowed: 10
+22 passed                 swc diff: imports, deleted modules, git revisions, report, JSON,
+                          Pyodide and host agree on every label
 ```
+
+The `swc diff` command is verified in host mode and through the vendored Pyodide
+0.27.8; Docker parity is **not** claimed for it. The same labels and the same exit
+codes come out of both runtimes on `cart_pricing`, and a git-mode run is exercised on
+a throwaway two-commit repository in the tests.
 
 What is **not** verified: a real browser. There is no Chromium binary in this
 environment, so the CSP, the tab UI and the worker boot are exercised only through

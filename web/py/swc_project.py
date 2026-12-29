@@ -374,6 +374,28 @@ def _stems(files: dict[str, str]) -> dict[str, str]:
     return {_stem(name): source for name, source in files.items()}
 
 
+def import_edges(files: dict[str, str]) -> dict[str, list[str]]:
+    """Project-internal import edges, from the same AST pass the labels use.
+
+    ``{"cart.py": ["pricing.py"]}`` means cart imports pricing. Kept as its own
+    function because an import is not a call: the call graph above answers
+    "which function reaches the change", this answers "which module mentions it".
+    Only project-internal imports are returned; standard-library and third-party
+    imports are not part of the graph.
+    """
+    model = _Model(_stems(files))
+    # Report real file names, not the stems the model works in.
+    name_of = {_stem(name): name for name in files}
+    edges: dict[str, list[str]] = {}
+    for stem in model.files:
+        targets = set()
+        for entry in model.imports.get(stem, {}).values():
+            if entry[0] in {"module", "symbol"} and entry[1] in model.files:
+                targets.add(entry[1])
+        edges[name_of[stem]] = [name_of[target] for target in sorted(targets, key=name_of.get)]
+    return edges
+
+
 def analyse(old_files: dict[str, str], new_files: dict[str, str]) -> dict[str, Any]:
     """Static impact: changed functions, resolved callers, and where resolution stops."""
     old_model = _Model(_stems(old_files))
