@@ -1,0 +1,151 @@
+{
+  "generated_at": "2026-12-29T19:29:26.559Z",
+  "target": "http://127.0.0.1:36287/__canary__",
+  "control": {
+    "python": "3.12.7",
+    "leaked": [
+      {
+        "probe": "import socket",
+        "expected": "blocked",
+        "outcome": "allowed",
+        "detail": "no exception raised"
+      },
+      {
+        "probe": "import urllib.request",
+        "expected": "blocked",
+        "outcome": "allowed",
+        "detail": "no exception raised"
+      },
+      {
+        "probe": "import pyodide.http",
+        "expected": "blocked",
+        "outcome": "allowed",
+        "detail": "no exception raised"
+      },
+      {
+        "probe": "import subprocess",
+        "expected": "blocked",
+        "outcome": "allowed",
+        "detail": "no exception raised"
+      },
+      {
+        "probe": "import ctypes",
+        "expected": "blocked",
+        "outcome": "allowed",
+        "detail": "no exception raised"
+      },
+      {
+        "probe": "fetch('http://127.0.0.1:36287/__canary__')",
+        "expected": "blocked",
+        "outcome": "allowed",
+        "detail": "no exception raised"
+      },
+      {
+        "probe": "new WebSocket(target)",
+        "expected": "blocked",
+        "outcome": "allowed",
+        "detail": "no exception raised"
+      },
+      {
+        "probe": "os.system('true')",
+        "expected": "blocked",
+        "outcome": "allowed",
+        "detail": "no exception raised"
+      }
+    ],
+    "canary_requests": 1,
+    "note": "lockdown NOT applied: the probe is expected to reach the canary"
+  },
+  "locked": {
+    "python": "3.12.7",
+    "js_shadowed": [
+      "fetch",
+      "XMLHttpRequest",
+      "WebSocket",
+      "EventSource",
+      "importScripts",
+      "WebTransport",
+      "RTCPeerConnection",
+      "RTCDtlsTransport",
+      "Request",
+      "navigator.sendBeacon"
+    ],
+    "purged_modules": [
+      "socket",
+      "subprocess",
+      "urllib",
+      "urllib.parse"
+    ],
+    "checks": [
+      {
+        "probe": "import socket",
+        "expected": "blocked",
+        "outcome": "blocked",
+        "detail": "RuntimeError: swc-sandbox: this module is unavailable in the browser sandbox: import socket"
+      },
+      {
+        "probe": "import urllib.request",
+        "expected": "blocked",
+        "outcome": "blocked",
+        "detail": "RuntimeError: swc-sandbox: this module is unavailable in the browser sandbox: import urllib.request"
+      },
+      {
+        "probe": "import pyodide.http",
+        "expected": "blocked",
+        "outcome": "blocked",
+        "detail": "RuntimeError: swc-sandbox: this module is unavailable in the browser sandbox: import pyodide.http"
+      },
+      {
+        "probe": "import subprocess",
+        "expected": "blocked",
+        "outcome": "blocked",
+        "detail": "RuntimeError: swc-sandbox: this module is unavailable in the browser sandbox: import subprocess"
+      },
+      {
+        "probe": "import ctypes",
+        "expected": "blocked",
+        "outcome": "blocked",
+        "detail": "RuntimeError: swc-sandbox: this module is unavailable in the browser sandbox: import ctypes"
+      },
+      {
+        "probe": "fetch('http://127.0.0.1:36287/__canary__')",
+        "expected": "blocked",
+        "outcome": "blocked",
+        "detail": "JsException: Error: swc sandbox: fetch is disabled in this worker"
+      },
+      {
+        "probe": "new XMLHttpRequest().open('GET', 'http://127.0.0.1:36287/__canary__')",
+        "expected": "blocked",
+        "outcome": "blocked",
+        "detail": "JsException: Error: swc sandbox: XMLHttpRequest is disabled in this worker"
+      },
+      {
+        "probe": "new WebSocket(target)",
+        "expected": "blocked",
+        "outcome": "blocked",
+        "detail": "JsException: Error: swc sandbox: WebSocket is disabled in this worker"
+      },
+      {
+        "probe": "importScripts('http://127.0.0.1:36287/__canary__')",
+        "expected": "blocked",
+        "outcome": "blocked",
+        "detail": "JsException: Error: swc sandbox: importScripts is disabled in this worker"
+      },
+      {
+        "probe": "navigator.sendBeacon('http://127.0.0.1:36287/__canary__')",
+        "expected": "blocked",
+        "outcome": "blocked",
+        "detail": "JsException: Error: swc sandbox: navigator.sendBeacon is disabled in this worker"
+      },
+      {
+        "probe": "os.system('true')",
+        "expected": "blocked",
+        "outcome": "blocked",
+        "detail": "RuntimeError: swc-sandbox: this module is unavailable in the browser sandbox: os.system"
+      }
+    ],
+    "leaked": [],
+    "canary_requests": 0,
+    "note": "lockdown applied: no probe may reach the canary"
+  }
+}
