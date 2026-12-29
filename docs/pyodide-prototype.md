@@ -134,6 +134,10 @@ capabilities have no equivalent here — they are simply absent.
 | Network blocked inside real Pyodide, with a negative control | **executed, pass** (`tools/pyodide_probe.mjs`) |
 | Page logic: guess gate, three verdicts, timeout termination, one worker per run | **executed, pass, in jsdom** (`tools/ui_smoke.mjs`) |
 | All 40 corpus cases, both implementations, evidence diffed | **executed, 0 disagreements** (`tools/run_differential.py`) |
+| Impact view: static labels vs prepared claims, all three projects | **executed, pass** (`tests/test_impact_analysis.py`) |
+| Impact view: analysis and traces identical in Pyodide and on CPython, under lockdown | **executed, 3/3** (`tools/pyodide_impact_runner.mjs`) |
+| Impact view: `web/worker.js` itself answers an impact request | **executed, pass** in Node with `postMessage`/`importScripts`/`fetch` shimmed (`tools/pyodide_worker_impact.mjs`) |
+| Impact view: tabs, bundle fetch, guess gate, 12 s terminate-on-timeout | **executed, pass, in jsdom** (`tools/impact_smoke.mjs`) |
 | Browser enforcement of CSP, real page, real Pyodide, real timeout | **not executed here** — no Chromium binary in the build environment and package installs unavailable. `tools/verify_browser.mjs` is committed and ready; do not claim this until it passes |
 | Container isolation (read-only FS, memory/pids limits, capabilities) | **not applicable** to this path; unchanged Docker tests still need Docker |
 
@@ -141,6 +145,20 @@ Do not read "0 disagreements" as "the port is proven correct". It means that on 
 corpus, on these 26 inputs per case, the two implementations reported identical
 evidence and verdicts. The corpus is 40 invented cases; there is still no licensed,
 frozen benchmark of real changes.
+
+## The Impact view
+
+The page has a second tab that runs three prepared multi-file projects instead of one
+pasted function. It uses the same worker, the same lockdown and the same
+one-worker-per-run rule; the worker gains one message type that calls
+`swc_project.impact_json` instead of `swc_engine.compare_json`.
+
+The analysis and its limits are documented in `docs/impact-view.md`. In short:
+Python's `ast` produces a `CHANGED`/`LINKED`/`UNKNOWN`/`UNAFFECTED` label per file
+from resolved call sites, `sys.settrace` records every call/return/exception per file
+while both versions run on the prepared inputs, and the page shows both answers with
+one prepared case where they disagree in each direction. Coverage is partial by
+construction and labelled that way on the page and in the result document.
 
 ## Deploying later (not done)
 
@@ -171,3 +189,6 @@ Netlify/Cloudflare `_headers`, Nginx `add_header`, or equivalent. Then re-run
   closures are out of scope, exactly as in the Docker prototype.
 - The shrinker is a greedy local rewriter, not Hypothesis's shrinker. It is
   deterministic, but it will not always find the minimal reproduction.
+- Impact coverage is three prepared projects with prepared inputs. Treat `SAME` and
+  `NOT EXERCISED` as statements about those inputs, never as a safety claim, and do
+  not describe the view as complete impact analysis.

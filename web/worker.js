@@ -14,6 +14,7 @@
 const PYODIDE_DIR = '/vendor/pyodide/';
 const ASSETS = {
   engine: '/py/swc_engine.py',
+  project: '/py/swc_project.py',
   guard: '/py/swc_guard.py',
 };
 
@@ -41,17 +42,18 @@ function boot() {
     if (typeof self.loadPyodide !== 'function') {
       throw new Error('Pyodide loader did not register a loadPyodide function');
     }
-    const [engineSource, guardSource] = await Promise.all(
-      [loadText(ASSETS.engine), loadText(ASSETS.guard)],
+    const [engineSource, projectSource, guardSource] = await Promise.all(
+      [loadText(ASSETS.engine), loadText(ASSETS.project), loadText(ASSETS.guard)],
     );
     pyodide = await self.loadPyodide({ indexURL: PYODIDE_DIR });
     pyodide.FS.writeFile('/swc_engine.py', engineSource);
+    pyodide.FS.writeFile('/swc_project.py', projectSource);
     pyodide.FS.writeFile('/swc_guard.py', guardSource);
     pyodide.runPython('import sys\nif "/" not in sys.path:\n    sys.path.insert(0, "/")\n');
     // Import the engine before lockdown: the engine pulls in stdlib modules
     // (platform, random, ...) that the audit hook would otherwise refuse.
     const runtime = JSON.parse(pyodide.runPython(
-      'import json, swc_engine\njson.dumps(swc_engine.runtime_info())',
+      'import json, swc_engine, swc_project\njson.dumps(swc_engine.runtime_info())',
     ));
     const guardReport = JSON.parse(pyodide.runPython(
       'import swc_guard\nswc_guard.lock_down()',
@@ -78,18 +80,29 @@ async function run(message) {
     probe: booted.probeReport,
     bootMs: booted.bootMs,
   });
-  const request = {
-    old: message.old,
-    new: message.new,
-    function_name: message.function_name,
-    seed: message.seed,
-    max_examples: message.max_examples,
-    fixed_inputs: message.fixed_inputs || [],
-    budget_ms: message.budget_ms,
-  };
+  const impact = message.type === 'impact';
+  const request = impact
+    ? {
+      old: message.old,
+      new: message.new,
+      entry: message.entry,
+      inputs: message.inputs || [],
+      budget_ms: message.budget_ms,
+    }
+    : {
+      old: message.old,
+      new: message.new,
+      function_name: message.function_name,
+      seed: message.seed,
+      max_examples: message.max_examples,
+      fixed_inputs: message.fixed_inputs || [],
+      budget_ms: message.budget_ms,
+    };
   pyodide.globals.set('SWC_REQUEST_JSON', JSON.stringify(request));
   const output = pyodide.runPython(
-    'import swc_engine\nswc_engine.compare_json(SWC_REQUEST_JSON)',
+    impact
+      ? 'import swc_project\nswc_project.impact_json(SWC_REQUEST_JSON)'
+      : 'import swc_engine\nswc_engine.compare_json(SWC_REQUEST_JSON)',
   );
   const result = JSON.parse(output);
   result.sandbox = {
@@ -118,7 +131,7 @@ self.onmessage = (event) => {
       .catch((error) => send({ type: 'warm-failed', message: String(error && error.message || error) }));
     return;
   }
-  if (message.type !== 'run') return;
+  if (message.type !== 'run' && message.type !== 'impact') return;
   run(message).catch((error) => {
     send({
       type: 'error',

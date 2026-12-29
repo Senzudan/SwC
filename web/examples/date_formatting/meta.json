@@ -1,0 +1,75 @@
+{
+  "label": "Date formatting",
+  "note": "The short date format changed in dates.py. The renderer picks its formatter out of a dict, so the call graph stops there.",
+  "entry": "mailer.reminder",
+  "files": [
+    "dates.py",
+    "formatters.py",
+    "render.py",
+    "calendar_view.py",
+    "mailer.py",
+    "static_page.py"
+  ],
+  "inputs": [
+    {
+      "args": [
+        {
+          "title": "Standup",
+          "style": "short",
+          "when": {
+            "year": 2026,
+            "month": 3,
+            "day": 7
+          }
+        }
+      ],
+      "note": "short style — the changed branch"
+    },
+    {
+      "args": [
+        {
+          "title": "Review",
+          "style": "long",
+          "when": {
+            "year": 2026,
+            "month": 3,
+            "day": 7
+          }
+        }
+      ],
+      "note": "long style — the untouched branch"
+    }
+  ],
+  "claims": {
+    "static": {
+      "changed": [
+        "dates.py"
+      ],
+      "linked": [
+        "calendar_view.py",
+        "formatters.py"
+      ],
+      "unknown": [
+        "mailer.py",
+        "render.py"
+      ],
+      "unaffected": [
+        "static_page.py"
+      ]
+    },
+    "observed": {
+      "changed": [
+        "dates.py",
+        "formatters.py",
+        "mailer.py",
+        "render.py"
+      ],
+      "same": [],
+      "not_exercised": [
+        "calendar_view.py",
+        "static_page.py"
+      ]
+    },
+    "linked_but_unaffected": []
+  }
+}

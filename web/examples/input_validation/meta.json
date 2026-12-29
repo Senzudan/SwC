@@ -1,0 +1,67 @@
+{
+  "label": "Input validation",
+  "note": "The email rule changed in validators.py. Fields are validated through getattr, so the call graph cannot say which validator runs.",
+  "entry": "forms.submit",
+  "files": [
+    "validators.py",
+    "fields.py",
+    "forms.py",
+    "messages.py",
+    "audit.py"
+  ],
+  "inputs": [
+    {
+      "args": [
+        {
+          "email": "ann@example"
+        }
+      ],
+      "note": "Address without a dotted domain"
+    },
+    {
+      "args": [
+        {
+          "email": "ann@example.com"
+        }
+      ],
+      "note": "Address that stays valid"
+    },
+    {
+      "args": [
+        {
+          "name": "Ann"
+        }
+      ],
+      "note": "A field whose validator did not change"
+    }
+  ],
+  "claims": {
+    "static": {
+      "changed": [
+        "validators.py"
+      ],
+      "linked": [],
+      "unknown": [
+        "audit.py",
+        "fields.py",
+        "forms.py"
+      ],
+      "unaffected": [
+        "messages.py"
+      ]
+    },
+    "observed": {
+      "changed": [
+        "fields.py",
+        "forms.py",
+        "messages.py",
+        "validators.py"
+      ],
+      "same": [],
+      "not_exercised": [
+        "audit.py"
+      ]
+    },
+    "linked_but_unaffected": []
+  }
+}

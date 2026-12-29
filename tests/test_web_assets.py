@@ -18,20 +18,23 @@ WEB = ROOT / "web"
 
 INDEX = (WEB / "index.html").read_text(encoding="utf-8")
 APP = (WEB / "app.js").read_text(encoding="utf-8")
+IMPACT = (WEB / "impact.js").read_text(encoding="utf-8")
+PROJECT = (WEB / "py" / "swc_project.py").read_text(encoding="utf-8")
 WORKER = (WEB / "worker.js").read_text(encoding="utf-8")
 ENGINE = (WEB / "py" / "swc_engine.py").read_text(encoding="utf-8")
 GUARD = (WEB / "py" / "swc_guard.py").read_text(encoding="utf-8")
 
 
 def test_page_has_no_inline_script_or_handlers():
-    assert INDEX.count("<script") == 1
+    assert INDEX.count("<script") == 2
     assert '<script src="/app.js">' in INDEX
+    assert '<script src="/impact.js">' in INDEX
     for pattern in ("onclick=", "onload=", "onsubmit=", "oninput=", "javascript:"):
         assert pattern not in INDEX, pattern
 
 
 def test_page_and_scripts_reference_no_external_origin():
-    for name, text in (("index.html", INDEX), ("app.js", APP), ("worker.js", WORKER)):
+    for name, text in (("index.html", INDEX), ("app.js", APP), ("impact.js", IMPACT), ("worker.js", WORKER)):
         assert not re.search(r"https?://", text), f"{name} mentions an absolute URL"
         assert "//cdn" not in text, name
 
@@ -42,7 +45,11 @@ def test_worker_fetches_only_the_local_runtime():
     for call in calls:
         assert "loadText(" in call or "url" in call
     assert "PYODIDE_DIR = '/vendor/pyodide/'" in WORKER
-    assert "'/py/swc_engine.py'" in WORKER and "'/py/swc_guard.py'" in WORKER
+    for asset in ("/py/swc_engine.py", "/py/swc_project.py", "/py/swc_guard.py"):
+        assert f"'{asset}'" in WORKER, asset
+    # The impact view loads one prepared bundle from the app origin and nothing else.
+    assert "const BUNDLE_URL = '/examples/index.json';" in IMPACT
+    assert IMPACT.count("fetch(") == 1
 
 
 def test_lockdown_happens_before_any_submitted_code_runs():
@@ -52,8 +59,18 @@ def test_lockdown_happens_before_any_submitted_code_runs():
     assert lockdown < compare_call
     # The engine is imported first only so its own stdlib imports are not refused
     # by the audit hook; there is a comment saying so at the call site.
-    engine_import = WORKER.index("import json, swc_engine")
+    engine_import = WORKER.index("import json, swc_engine, swc_project")
     assert engine_import < lockdown
+
+
+def test_the_impact_engine_runs_only_after_lockdown():
+    lockdown = WORKER.index("swc_guard.lock_down()")
+    impact_call = WORKER.index("swc_project.impact_json(SWC_REQUEST_JSON)")
+    assert lockdown < impact_call
+    # The project analysis is an in-worker module, not a network or process tool.
+    for module in ("socket", "ssl", "urllib", "http", "subprocess", "ctypes"):
+        assert f"import {module}" not in PROJECT, module
+        assert f"from {module}" not in PROJECT, module
 
 
 def test_worker_verifies_its_own_lockdown_and_reports_leaks():
@@ -78,6 +95,37 @@ def test_engine_has_no_network_or_process_imports():
     for module in ("socket", "ssl", "urllib", "http.client", "subprocess", "ctypes", "asyncio"):
         assert f"import {module}" not in ENGINE, module
         assert f"from {module}" not in ENGINE, module
+
+
+def test_the_impact_view_also_terminates_its_worker():
+    assert "const RUN_TIMEOUT_MS = 12000;" in IMPACT
+    assert "worker.terminate()" in IMPACT
+    assert "new Worker(WORKER_URL)" in IMPACT
+    finish = IMPACT[IMPACT.index("const finish = (result) => {"):IMPACT.index("const timer = setTimeout")]
+    assert "worker.terminate()" in finish
+    timer_block = IMPACT[IMPACT.index("const timer = setTimeout"):IMPACT.index("const onMessage =")]
+    assert "terminated: true" in timer_block
+    assert "ok: false" in timer_block
+
+
+def test_the_impact_view_never_claims_complete_coverage():
+    for text in (INDEX, IMPACT):
+        assert "not complete impact coverage" in text
+    for label in ("CHANGED", "LINKED", "UNKNOWN", "UNAFFECTED", "NOT EXERCISED"):
+        assert label in INDEX, label
+    assert "Reachable is not the same as affected" in INDEX
+    assert "Reachability is not impact" in IMPACT
+
+
+def test_the_impact_page_renders_only_what_the_engine_computed():
+    """The page formats the result; it never parses Python or decides a label."""
+    for forbidden in ("eval(", "new Function", "ast.parse", "import("):
+        assert forbidden not in IMPACT, forbidden
+    assert "staticChip(file.static)" in IMPACT
+    assert "observedChip(file.observed)" in IMPACT
+    for field in ("first_difference", "inputs_differing", "linked_but_unaffected",
+                  "unaffected_but_observed_changed"):
+        assert field in IMPACT, field
 
 
 def test_every_run_gets_a_new_worker_and_the_old_one_is_terminated():
