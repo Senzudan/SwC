@@ -3,7 +3,7 @@
   "last_reviewed": "2026-12-30",
   "notes": [
     "Only sources explicitly marked available are currently imported into SwC.",
-    "A benchmark repository licence does not automatically relicense the code, tests, patches or issue content of underlying projects.",
+    "A benchmark repository licence does not automatically relicense code, tests, patches or issue content from underlying projects.",
     "Bug-fix test outcomes are not complete ground-truth labels for every file whose behaviour may be affected.",
     "External sources remain metadata-only until immutable revisions, source-level rights, environments and intended use have been reviewed.",
     "Do not commit raw benchmark archives, repository snapshots or large derived datasets to this public Git repository."

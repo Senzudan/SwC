@@ -19,9 +19,17 @@ def test_only_first_party_prepared_projects_are_imported():
     assert imported == ["swc-prepared-projects"]
 
 
-def test_unknown_licence_and_snippet_sources_stay_out_of_the_project_corpus():
+def test_unknown_licence_and_snippet_sources_stay_out_of_project_corpus():
     sources = {row["id"]: row for row in CATALOG["sources"]}
     assert sources["pybughive"]["rights"]["dataset_repository_license_status"] == "not_declared"
     assert sources["bugsinpy"]["status"] == "blocked_license_review"
     assert sources["pyresbugs"]["granularity"] == "residual_buggy_fixed_snippet_pair"
     assert sources["pytracebugs"]["granularity"] == "buggy_stable_function_snippet"
+
+
+def test_source_registry_does_not_claim_external_case_imports():
+    assert all(
+        not source["execution"]["imported_into_swc"]
+        for source in CATALOG["sources"]
+        if source["id"] != "swc-prepared-projects"
+    )

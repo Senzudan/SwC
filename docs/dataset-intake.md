@@ -2,63 +2,90 @@
 
 ## Why SwC needs cases
 
-SwC needs reproducible code-change cases, not a miscellaneous collection of CSVs. A usable case lets someone inspect the issue, exact source revisions, patch, tests, runtime environment and what the tests actually establish.
+SwC needs reproducible code-change cases, not a miscellaneous collection of CSVs or indiscriminate source dumps. A useful project-level case includes an issue, exact before/after revisions, changed files, patch, tests, pinned environment and evidence describing what those tests actually establish.
 
-## Sources reviewed
+## Source status
 
-### SwC prepared projects — available
+The machine-readable inventory is data/case-sources.json. Statuses are conservative:
+- available: first-party examples already in the browser prototype;
+- candidate_not_imported: interesting source; no source artefacts copied into SwC;
+- blocked_license_review: files and patches must not be redistributed until terms are clarified.
 
-The repository currently contains three synthetic multi-file teaching projects: cart_pricing, date_formatting and input_validation. They explain static call paths, dynamic dispatch and observed behaviour. They are not real-world bug-fix benchmark data.
+## Candidate sources
 
 ### SWE-bench — candidate, not imported
 
-The official project describes issue-fix tasks collected from GitHub. Published variants include the full 2,294-instance set, SWE-bench Lite (300), and SWE-bench Verified (500). Its evaluation harness uses Docker to recreate repository environments and run tests.
+Officially listed variants include full (2,294), Lite (300), Verified (500), Multilingual (300) and Multimodal v2 (480). The current task-repository layout contains task metadata, tests, issue text, optional hints, reference patch, test patch, evaluation script and Dockerfile.
+
+This is the strongest first project-level external candidate. Start with one Python task from a single repository, then verify that repository's licence, exact task revision, expected test results, environment and provenance. The benchmark repository licence does not override licences in underlying projects. A fail-to-pass test is not a complete list of all affected files.
 
 Sources:
 - https://github.com/SWE-bench/SWE-bench
-- https://www.swebench.com/SWE-bench/faq/
 - https://www.swebench.com/SWE-bench/reference/cli/
+- https://www.swebench.com/
 
-SWE-bench is a promising source of issue descriptions, base commits, reference patches and tests. A fail-to-pass test is an issue-resolution signal; it does not label every file that may be behaviourally affected. Every task inherits the licence and reuse terms of the underlying project. A benchmark repository licence does not override those project-level terms.
+### PyBugHive — metadata only until rights are clarified
 
-Integration is blocked until SwC has controlled Docker execution, task pinning, resource limits and provenance capture.
+PyBugHive describes 149 manually validated reproducible bugs across 11 Python projects, with issue summaries, patches, tests and setup commands. It is a strong project-level research candidate, but GitHub currently shows no declared repository licence. Do not copy or redistribute its dataset, code or patches until benchmark and underlying project rights are clear.
 
-### BugsInPy — licence review required
+Sources:
+- https://github.com/pybughive/pybughive
+- https://pybughive.github.io/
 
-The upstream project describes a database of existing bugs in Python projects for controlled testing and debugging studies. Its setup uses Docker.
+### PyResBugs — candidate, snippet-level
+
+PyResBugs describes 5,007 residual Python bug/fix pairs with natural-language descriptions. Its dataset repository declares MIT, but underlying source projects still require per-repository rights checks. Its granularity is paired snippets; it cannot independently serve as file-level, multi-file impact ground truth.
+
+Source:
+- https://github.com/dessertlab/PyResBugs
+
+### AIFaultBench — candidate, later AI reliability track
+
+The dataset card describes 774 reproducible AI-software fault cases and reports CC BY 4.0 packaging. Original bug reports and source repositories retain their own rights and must be reviewed individually.
+
+Sources:
+- https://huggingface.co/datasets/mehilshah/AIFaultBench
+- https://zenodo.org/records/21782307
+
+### PyTraceBugs — supplementary snippet candidate
+
+PyTraceBugs describes buggy and stable Python function/method snippets. This may help with later snippet classification, but does not provide whole-project dependency paths or complete test environments. Verify the archive and each source project's rights before reuse.
+
+Source:
+- https://github.com/acheshkov/pytracebugs
+
+### Exception Handling Bugs in Python — metadata only
+
+This repository contains a domain-specific collection of exception-handling bugs, fixes, anti-patterns and validation annotations. Repository metadata does not show a declared licence. Do not redistribute data until rights are clarified.
+
+Source:
+- https://github.com/exception-handling/exception-handling-bugs
+
+### BugsInPy — blocked pending licence clarification
+
+The upstream repository describes a benchmark of bugs in Python projects and provides a Docker-based setup. Its repository does not declare a clear top-level licence; upstream issue #94 explicitly raises this question. Do not bundle, mirror or redistribute its cases or patches until benchmark and underlying project terms are verified.
 
 Sources:
 - https://github.com/soarsmu/BugsInPy
 - https://github.com/soarsmu/BugsInPy/issues/94
 
-The upstream repository has an open issue asking for licence clarification. Do not bundle, redistribute or mirror its benchmark files or patches until the repository and underlying project licences are checked. It is currently a research lead only.
-
 ## Minimum case manifest
 
-Every imported case must pin:
-- Dataset ID, upstream case ID and source URL.
-- Repository URL, immutable base commit and fixed commit.
-- Issue/bug statement and reference patch identifier.
-- Changed paths and language/runtime version.
-- Test files, test command and expected fail-to-pass/pass-to-pass outcomes where supplied.
-- Environment specification, including Docker image digest where applicable.
-- Licence for benchmark metadata and each underlying repository.
-- Import date, importer/tool version, file hashes and validation status.
-- Known omissions and execution constraints.
+Every imported case must pin dataset/task ID, exact source URL, immutable dataset revision, project base/fixed commits, changed paths, reference patch, test files/commands/results, runtime/environment/Docker image digest, benchmark and underlying-project licence evidence, import tool/version, file hashes, validation status and limitations.
 
-See data/case-sources.json for the source registry. Candidate sources are not available cases.
+The local-only manifest tool records file paths, byte sizes and SHA-256 hashes for an already-approved checkout. It does not download, copy or execute benchmark code. See docs/data-platform-roadmap.md for the staged process.
 
 ## Intake pipeline
 
-1. Discover: select one task and verify the upstream record.
-2. Pin: record immutable base/fixed revisions and content hashes.
-3. Review rights: record benchmark and underlying repository licences; stop if reuse is unclear.
-4. Reproduce: build the source environment and run the benchmark tests in an isolated, resource-limited environment.
-5. Extract: parse changed files and static relationships without modifying the original case.
-6. Observe: run old and fixed revisions on documented inputs; store the run ID, runtime, input set and outputs.
-7. Cross-check: compare observations with the benchmark's intended fix/test outcomes. Do not reinterpret one as the other.
-8. Publish: include only validated metadata and links to upstream material where redistribution is not permitted.
+1. Select one task, not an entire dataset.
+2. Review benchmark and underlying repository rights. Leave metadata-only or blocked when anything is unclear.
+3. Pin immutable revisions and content hashes.
+4. Reproduce the environment and run tests in an isolated, resource-limited Docker environment where required.
+5. Extract changed files and static relationships in a separate derived layer.
+6. Run old/fixed revisions on documented inputs and store actual run/runtime/input/output provenance.
+7. Compare runtime observations with benchmark issue/fix/test outcomes without treating them as the same label.
+8. Publish only validated metadata and permitted artefacts.
 
 ## Current product boundary
 
-The browser worker supports the Python standard library and the three prepared SwC projects. It does not run SWE-bench or BugsInPy task environments. Do not expose an Import benchmark button until the ingestion, licensing and Docker execution pipeline exists and has been tested.
+The browser worker supports the Python standard library and three prepared SwC projects. It does not run SWE-bench, PyBugHive, PyResBugs, AIFaultBench or BugsInPy task environments. Do not expose an Import benchmark button until rights-aware ingestion, pinned environments and isolated execution have been implemented and tested.
