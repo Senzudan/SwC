@@ -38,7 +38,7 @@ The first-pass evidence schema is in [schemas/evidence-record.schema.json](schem
 
 ### Browser prototype
 
-Requirements: Python 3, Node.js 22 or later, and npm.
+Requirements: Python 3.12 (pinned in `.python-version`), Node.js 22 or later, and npm.
 
     npm ci
     npm run build:pages

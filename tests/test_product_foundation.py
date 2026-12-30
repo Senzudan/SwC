@@ -56,3 +56,11 @@ def test_evidence_schema_preserves_four_distinct_claim_types():
     assert all("if" in item and "then" in item for item in schema["allOf"])
     assert "prediction" in schema["properties"]
     assert "unknown_reason" in schema["properties"]
+
+
+def test_cloudflare_pages_uses_supported_project_python_version():
+    python_version = (ROOT / ".python-version").read_text(encoding="utf-8").strip()
+    project_metadata = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+
+    assert python_version == "3.12"
+    assert 'requires-python = ">=3.12,<3.13"' in project_metadata

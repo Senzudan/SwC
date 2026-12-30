@@ -172,7 +172,7 @@ try {
     await page.$eval('#old-code', (element) => element.value === '')
     && await page.$eval('#new-code', (element) => element.value === ''));
   check('custom-code form tells the beginner what to paste',
-    await page.$eval('#paste-code-help', (element) => element.textContent.includes('complete definition')));
+    await page.$eval('#paste-code-help', (element) => element.textContent.includes('complete function definition')));
   await page.select('#example', 'clamp');
   await page.click('#tab-challenge');
   await page.focus('#tab-challenge');
