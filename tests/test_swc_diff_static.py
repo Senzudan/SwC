@@ -2,7 +2,7 @@
 
 An import is not a call, and a whitespace edit is not a change. These tests pin
 both down, plus the rule that a module which no longer exists makes its importers
-UNKNOWN rather than UNAFFECTED.
+UNKNOWN rather than NO CALL PATH.
 
 Everything here uses ``web/py/swc_project.py`` — the CLI has no second parser.
 """
@@ -51,7 +51,7 @@ def test_a_whitespace_or_comment_edit_is_not_a_function_change():
     assert ast.unparse(ast.parse(old)) == ast.unparse(ast.parse(new))
     result = swc_project.analyse({"m.py": old}, {"m.py": new})
     assert result["changed_functions"] == []
-    assert result["files"]["m"]["static"] == "UNAFFECTED"
+    assert result["files"]["m"]["static"] == "NO CALL PATH"
 
 
 def test_a_real_edit_is_a_function_change():
@@ -72,7 +72,7 @@ def test_an_import_without_a_call_is_still_only_an_import():
     assert edges["b.py"] == ["a.py"]
     analysis = swc_project.analyse(old, new)
     # b imports the changed module but never calls into it.
-    assert analysis["files"]["b"]["static"] == "UNAFFECTED"
+    assert analysis["files"]["b"]["static"] == "NO CALL PATH"
     assert analysis["files"]["b"]["paths"] == []
 
 
@@ -97,7 +97,7 @@ def test_the_cli_reports_a_deleted_module_as_unknown_for_its_importers(tmp_path)
     label, reason = swc_diff._static_line(
         "user.py", static["analysis"], set(static["deleted"]), static["deleted_imports"]
     )
-    assert label == "UNKNOWN", "an import of a deleted module cannot be UNAFFECTED"
+    assert label == "UNKNOWN", "an import of a deleted module cannot be NO CALL PATH"
     assert "does not exist in the new revision" in reason
     # The deleted module itself is reported, and is never silently dropped.
     assert static["deleted"] == ["helper.py"]

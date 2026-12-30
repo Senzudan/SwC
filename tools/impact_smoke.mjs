@@ -229,7 +229,7 @@ function lockImpact(window, names) {
     doc.querySelectorAll('#impact-result table.inputs tbody tr').length >= realResult.files.length
     && realResult.files.every((file) => text.includes(file.name)));
   check('static labels are shown next to observed labels',
-    ['CHANGED', 'LINKED', 'UNAFFECTED', 'SAME'].every((label) => text.includes(label)));
+    ['CHANGED', 'LINKED', 'NO CALL PATH', 'SAME'].every((label) => text.includes(label)));
   check('the linked-but-unaffected case is called out by name',
     text.includes('Linked but not affected') && text.includes('badge.py'));
   check('a file with no call path that still moved is called out',

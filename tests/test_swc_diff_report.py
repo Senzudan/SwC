@@ -59,7 +59,7 @@ def test_the_prepared_cart_project_reports_both_sides_of_the_distinction(cart_re
 
 def test_a_file_with_no_call_path_can_still_be_observed_to_change(cart_report):
     formatting = block(cart_report, "formatting.py")
-    assert "STATIC      UNAFFECTED" in formatting
+    assert "STATIC      NO CALL PATH" in formatting
     assert "OBSERVED    DIFFERENT" in formatting
     assert "its arguments moved" in formatting
     assert "IMPORTED-BY invoice.py (direct)" in formatting
@@ -95,7 +95,7 @@ def test_the_json_document_matches_the_report(tmp_path, cart_report):
     assert files["badge.py"]["observed_raw"] == "SAME"
     assert files["badge.py"]["static"] == "LINKED"
     assert files["cart.py"]["observed"] == "DIFFERENT"
-    assert files["formatting.py"]["static"] == "UNAFFECTED"
+    assert files["formatting.py"]["static"] == "NO CALL PATH"
     assert files["formatting.py"]["observed"] == "DIFFERENT"
     assert files["pricing.py"]["static"] == "CHANGED"
     for entry in document["files"]:
@@ -133,7 +133,7 @@ def test_a_project_without_changes_is_reported_honestly(tmp_path):
     }), encoding="utf-8")
     completed = run_cli("--pair", str(pair), "--sandbox", "host")
     assert completed.returncode == 0, completed.stderr
-    assert "STATIC      UNAFFECTED" in completed.stdout
+    assert "STATIC      NO CALL PATH" in completed.stdout
     assert "OBSERVED    SAME" in completed.stdout
     assert "DIFFERENT" not in completed.stdout
 

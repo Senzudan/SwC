@@ -162,11 +162,11 @@
           </div>
           <div>
             <dt><span class="chip chip-unknown">UNKNOWN</span></dt>
-            <dd>Static: a call on the path from this file could not be resolved — <code>getattr</code> dispatch, a table of functions, a callback, a value passed in at runtime. The analyser refuses to call that unaffected.</dd>
+            <dd>Static: a call on the path from this file could not be resolved — <code>getattr</code> dispatch, a table of functions, a callback, a value passed in at runtime. The analyser refuses to call that one "no call path".</dd>
           </div>
           <div>
-            <dt><span class="chip chip-unaffected">UNAFFECTED</span></dt>
-            <dd>Static: every call was resolved and none of them reaches the change. This is a claim about the call sites the analyser could see, nothing more.</dd>
+            <dt><span class="chip chip-no-call-path">NO CALL PATH</span></dt>
+            <dd>Static: every call was resolved and none of them reaches the change. This is a claim about the call sites the analyser could see, nothing more — it does <strong>not</strong> mean the file is unaffected. A file with no call path can still behave differently because its arguments moved, and the cart project shows exactly that.</dd>
           </div>
           <div>
             <dt><span class="chip chip-observed">OBSERVED CHANGED</span></dt>

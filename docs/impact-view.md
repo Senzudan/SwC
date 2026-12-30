@@ -16,7 +16,7 @@ deliberately small, inspectable demonstration, not an impact-analysis product.
 | `CHANGED` | This file defines a function whose source changed, or its module-level code changed. |
 | `LINKED` | The analyser resolved every call on at least one path from a function here to a changed function. |
 | `UNKNOWN` | A call on a path from here could not be resolved, so "unaffected" would be a guess. |
-| `UNAFFECTED` | Every call the analyser saw was resolved and none reaches a change. |
+| `NO CALL PATH` | Every call the analyser saw was resolved and none reaches a change. **Not the same as unaffected** — see below. |
 
 | Observed (both versions executed) | Meaning |
 | --- | --- |
@@ -27,10 +27,27 @@ deliberately small, inspectable demonstration, not an impact-analysis product.
 `LINKED` is a claim about call sites. `SAME` is a claim about these inputs. Neither
 is a claim of complete coverage, and the page prints that next to the result.
 
+### "NO CALL PATH" is not "unaffected"
+
+The label used to read `UNAFFECTED`. That was the wrong word: it sounds like a
+promise about behaviour, when all the analyser can say is that no call site it
+could resolve leads from this file to the change. So the label now reads
+`NO CALL PATH` — the logic behind it is byte-for-byte the same, and the engine, the
+page, the CLI and the JSON all use the new words.
+
+`cart_pricing/formatting.py` is the case the demo is built around. It has no call
+path to the changed function, and its recorded returns still change, because the
+new discount makes the number it receives smaller. A file with no call path is a
+file the static view cannot explain, not a file that is safe. The page says this in
+its legend, and the CLI's reason line says *"no resolved call path to a changed
+function"* rather than anything that could be read as "unaffected".
+
 ## The three prepared projects
 
 Each lives in `web/examples/<key>/` as `meta.json` plus `old/` and `new/` trees.
-`meta.json` carries the claims the tests assert.
+`meta.json` carries the claims the tests assert. The bundle's order is the page's
+order: `tools/build_impact_examples.py` pins `cart_pricing` first, so the Impact tab
+opens on the cart project every time.
 
 | Project | Files | Entry point | Changed | Static `UNKNOWN` | Observed |
 | --- | --- | --- | --- | --- | --- |
@@ -40,7 +57,7 @@ Each lives in `web/examples/<key>/` as `meta.json` plus `old/` and `new/` trees.
 
 The four cases worth looking at, all asserted in `tests/test_impact_analysis.py`:
 
-- **Linked but unaffected** (`cart_pricing`, `badge.py`). `badge.discount_badge`
+- **Linked but observed unchanged** (`cart_pricing`, `badge.py`). `badge.discount_badge`
   calls the changed `pricing.discount_for`, so the call graph links it. On both
   prepared totals the badge answers `"none"` / `"discount"` exactly as before, so
   observation says `SAME`. Reachable is not affected.
@@ -96,7 +113,7 @@ page:
 | `STATIC CHANGED` | This file defines a function whose source changed, or its module-level code changed. A deleted file is also `CHANGED`. |
 | `STATIC LINKED` | A resolved call path from here reaches a changed function. The path is printed. |
 | `STATIC UNKNOWN` | Something on the way could not be resolved, so "unaffected" would be a guess — including an import of a module that no longer exists, which fails before any call happens. |
-| `STATIC UNAFFECTED` | Every call the analyser saw resolved, and none reaches the change. |
+| `STATIC NO CALL PATH` | Every call the analyser saw resolved, and none reaches the change. Not a claim that the file is unaffected. |
 | `IMPORTS` / `IMPORTED-BY` | File-level import edges, direct and indirect, unioned across both revisions. **A lead, not evidence.** |
 | `CALLS` | The resolved call path found in each revision. **A lead.** |
 | `OBSERVED DIFFERENT` / `SAME` | Both revisions really ran on the prepared inputs and the recordings did (or did not) differ. **This is the evidence.** |
@@ -168,7 +185,7 @@ reported as `old … / new …` with the input it came from. `sys.settrace` (rat
   inputs each, resolved call sites only. `result["limits"]` carries that text and the
   page prints it with the result.
 - `NOT EXERCISED` is an absence of evidence, not evidence of safety.
-- A file can be `LINKED` and unchanged, or `UNAFFECTED` and changed. Both happen in
+- A file can be `LINKED` and unchanged, or `NO CALL PATH` and changed. Both happen in
   the prepared set, on purpose.
 - Prepared inputs travel to the sandbox as JSON, so a float argument written as
   `20.0` arrives as `20`. The prepared inputs avoid floats for that reason;

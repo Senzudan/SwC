@@ -19,6 +19,18 @@ EXAMPLES = ROOT / "web" / "examples"
 BUNDLE = EXAMPLES / "index.json"
 VERSIONS = ("old", "new")
 
+# The page offers the projects in this order and opens on the first one. It is an
+# editorial order, not an alphabetical accident: ``cart_pricing`` goes first
+# because it is the demo case — one linked file observed unchanged, and one file
+# with no call path that is nevertheless observed to change. A new example that is
+# not listed here lands after these, in name order.
+PREFERRED_ORDER = ("cart_pricing", "date_formatting", "input_validation")
+
+
+def _ordered(directories: list[Path]) -> list[Path]:
+    rank = {key: index for index, key in enumerate(PREFERRED_ORDER)}
+    return sorted(directories, key=lambda path: (rank.get(path.name, len(rank)), path.name))
+
 
 def _read_tree(directory: Path, files: list[str]) -> dict[str, str]:
     tree = {}
@@ -32,7 +44,10 @@ def _read_tree(directory: Path, files: list[str]) -> dict[str, str]:
 
 def build_bundle() -> dict:
     examples = []
-    for directory in sorted(path for path in EXAMPLES.iterdir() if path.is_dir()):
+    directories = _ordered([path for path in EXAMPLES.iterdir() if path.is_dir()])
+    if not directories or directories[0].name != PREFERRED_ORDER[0]:
+        raise SystemExit(f"{PREFERRED_ORDER[0]} must be the first prepared project")
+    for directory in directories:
         meta_path = directory / "meta.json"
         if not meta_path.is_file():
             raise SystemExit(f"missing {meta_path}")

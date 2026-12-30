@@ -9,7 +9,7 @@ is still moving, and ``src/swc/compare.py`` must stay untouched.
 
 Two answers per file, never merged::
 
-    STATIC     CHANGED / LINKED / UNKNOWN / UNAFFECTED — from web/py/swc_project.py
+    STATIC     CHANGED / LINKED / UNKNOWN / NO CALL PATH — from web/py/swc_project.py
     IMPORTS    project modules this file imports        — an import is not a call
     CALLS      resolved call paths into a changed function
     OBSERVED   DIFFERENT / SAME / NOT EXERCISED / NOT TESTED — a real run
@@ -417,7 +417,7 @@ STATIC_REASONS = {
     "CHANGED": "this file's own source changed",
     "LINKED": "a resolved call path reaches a changed function",
     "UNKNOWN": "a call on the path could not be resolved",
-    "UNAFFECTED": "no resolved call path to a changed function",
+    "NO CALL PATH": "no resolved call path to a changed function",
 }
 
 
@@ -458,7 +458,7 @@ def _static_line(name: str, analysis: dict[str, Any], deleted: set[str],
 def _note(static_label: str, observed: str, name: str) -> str | None:
     if static_label == "LINKED" and observed == "SAME":
         return "linked, not observed to change: dependency is not impact"
-    if static_label in {"UNAFFECTED", "UNKNOWN"} and observed == "CHANGED":
+    if static_label in {"NO CALL PATH", "UNKNOWN"} and observed == "CHANGED":
         return "no resolved call path, yet observed to change: its arguments moved"
     if observed == "NOT EXERCISED":
         return "no prepared input entered this file: no evidence either way"

@@ -51,7 +51,7 @@
             "invoice.py"
           ],
           "unknown": [],
-          "unaffected": [
+          "no_call_path": [
             "formatting.py"
           ]
         },
@@ -142,7 +142,7 @@
             "mailer.py",
             "render.py"
           ],
-          "unaffected": [
+          "no_call_path": [
             "static_page.py"
           ]
         },
@@ -227,7 +227,7 @@
             "fields.py",
             "forms.py"
           ],
-          "unaffected": [
+          "no_call_path": [
             "messages.py"
           ]
         },

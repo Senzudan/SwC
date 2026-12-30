@@ -48,7 +48,7 @@
         "invoice.py"
       ],
       "unknown": [],
-      "unaffected": [
+      "no_call_path": [
         "formatting.py"
       ]
     },

@@ -85,7 +85,7 @@ def test_a_whitespace_only_commit_is_not_a_change(repo):
     completed = run(repo, "--base", "HEAD~1", "--head", "HEAD", "--dir", "app")
     assert completed.returncode == 0, completed.stderr
     assert "no function changed between the two revisions" in completed.stdout
-    assert "STATIC      UNAFFECTED" in completed.stdout
+    assert "STATIC      NO CALL PATH" in completed.stdout
 
 
 def test_prepared_runs_turn_leads_into_evidence(repo, tmp_path):
@@ -136,7 +136,7 @@ def test_the_deleted_module_is_reported_and_its_users_are_unknown(repo):
     assert "STATIC      UNKNOWN — imports pricing.py" in report
     # Being unable to load the module is not the same as being unaffected.
     assert "STATIC      LINKED" not in report
-    assert "cart.py\n  STATIC      UNAFFECTED" not in report
+    assert "cart.py\n  STATIC      NO CALL PATH" not in report
     assert "cart.py\n  STATIC      UNKNOWN" in report
 
 

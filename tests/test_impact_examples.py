@@ -13,7 +13,12 @@ from pathlib import Path
 
 import pytest
 
-from build_impact_examples import EXAMPLES, build_bundle, render_bundle
+from build_impact_examples import (
+    EXAMPLES,
+    PREFERRED_ORDER,
+    build_bundle,
+    render_bundle,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE_PATH = ROOT / "web" / "examples" / "index.json"
@@ -25,6 +30,17 @@ def test_the_committed_bundle_is_what_the_directories_produce():
     assert BUNDLE_PATH.read_text(encoding="utf-8") == render_bundle(), (
         "web/examples/index.json is stale; run python tools/build_impact_examples.py"
     )
+
+
+def test_the_cart_project_is_the_first_thing_the_impact_view_shows():
+    """The page lists the projects in bundle order and opens on the first one."""
+    assert [example["key"] for example in BUNDLE["examples"]][0] == "cart_pricing"
+    assert PREFERRED_ORDER[0] == "cart_pricing"
+
+
+def test_every_prepared_project_has_a_deliberate_place_in_the_order():
+    """Adding an example means deciding where it goes, not inheriting a sort."""
+    assert set(PREFERRED_ORDER) == KEYS
 
 
 def test_exactly_the_three_named_domains_are_prepared():
@@ -82,7 +98,7 @@ def test_claims_reference_real_files_and_agree_with_each_other(key):
     meta = json.loads((directory / "meta.json").read_text(encoding="utf-8"))
     files = set(meta["files"])
     groups = meta["claims"]["static"]
-    assert set(groups) == {"changed", "linked", "unknown", "unaffected"}
+    assert set(groups) == {"changed", "linked", "unknown", "no_call_path"}
     for group, names in groups.items():
         assert set(names) <= files, f"{key}: {group} names a missing file"
     labelled = [name for names in groups.values() for name in names]

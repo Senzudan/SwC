@@ -95,9 +95,9 @@ def test_result_document_has_the_fields_the_page_reads(key):
 
 
 @pytest.mark.parametrize("key", KEYS)
-@pytest.mark.parametrize("label", ["CHANGED", "LINKED", "UNKNOWN", "UNAFFECTED"])
+@pytest.mark.parametrize("label", ["CHANGED", "LINKED", "UNKNOWN", "NO CALL PATH"])
 def test_static_labels_match_the_prepared_claims(results, key, label):
-    assert files_with(results[key], "static", label) == set(claim(key, "static")[label.lower()])
+    assert files_with(results[key], "static", label) == set(claim(key, "static")[swc_project.STATIC_SLUGS[label]])
 
 
 @pytest.mark.parametrize("key", KEYS)
@@ -119,7 +119,7 @@ def test_every_static_label_is_accounted_for(results, key):
 
 
 def test_a_linked_file_can_be_observed_unchanged(results):
-    """The required linked-but-unaffected case: badge.py in the cart project."""
+    """The required linked-but-observed-unchanged case: badge.py in the cart project."""
     cart = results["cart_pricing"]
     badge = next(entry for entry in cart["files"] if entry["name"] == "badge.py")
 
@@ -138,10 +138,10 @@ def test_static_reachability_and_observation_can_disagree_in_both_directions(res
     assert "badge.py" in files_with(cart, "static", "LINKED")
     assert "badge.py" in files_with(cart, "observed", "SAME")
     formatting = next(entry for entry in cart["files"] if entry["name"] == "formatting.py")
-    assert formatting["static"] == "UNAFFECTED"
+    assert formatting["static"] == "NO CALL PATH"
     assert formatting["observed"] == "CHANGED"
     assert formatting["inputs_differing"] == [2]
-    assert "formatting.py" in cart["summary"]["unaffected_but_observed_changed"]
+    assert "formatting.py" in cart["summary"]["no_call_path_but_observed_changed"]
     assert formatting["first_difference"] is not None
 
 
@@ -149,7 +149,7 @@ def test_a_file_can_change_its_recorded_behaviour_by_only_being_entered(results)
     """messages.error_text is only called by the new version on input 1."""
     messages = next(entry for entry in results["input_validation"]["files"]
                     if entry["name"] == "messages.py")
-    assert messages["static"] == "UNAFFECTED"
+    assert messages["static"] == "NO CALL PATH"
     assert messages["observed"] == "CHANGED"
     assert messages["inputs_exercised"] == [1]
     difference = messages["first_difference"]
@@ -157,7 +157,7 @@ def test_a_file_can_change_its_recorded_behaviour_by_only_being_entered(results)
     assert difference["new"].startswith("error_text(")
 
 
-def test_dynamic_dispatch_is_unknown_not_unaffected(results):
+def test_dynamic_dispatch_is_unknown_rather_than_no_call_path(results):
     dates = {entry["name"]: entry for entry in results["date_formatting"]["files"]}
     assert dates["render.py"]["static"] == "UNKNOWN"
     reasons = " ".join(item["reason"] for item in dates["render.py"]["unresolved"])
@@ -212,7 +212,7 @@ def test_files_that_were_never_entered_say_so(results):
     assert dates["static_page.py"]["observed"] == "NOT EXERCISED"
     assert dates["static_page.py"]["inputs_exercised"] == []
     assert dates["static_page.py"]["first_difference"] is None
-    assert dates["static_page.py"]["static"] == "UNAFFECTED"
+    assert dates["static_page.py"]["static"] == "NO CALL PATH"
 
     audit = next(entry for entry in results["input_validation"]["files"]
                  if entry["name"] == "audit.py")
@@ -239,7 +239,7 @@ def test_opaque_calls_are_counted_and_named_in_a_note(results):
     # messages.error_text calls TEXTS.get(...): a method on a value the analyser
     # cannot type. It is counted, and it does not turn the file into UNKNOWN.
     assert validation["messages.py"]["opaque_calls"] >= 1
-    assert validation["messages.py"]["static"] == "UNAFFECTED"
+    assert validation["messages.py"]["static"] == "NO CALL PATH"
     assert any("cannot type" in note for note in validation["messages.py"]["notes"])
 
 

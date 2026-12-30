@@ -286,7 +286,7 @@ footer { display: flex; justify-content: space-between; color: #8b9994; padding:
 .chip-changed { background: #e7eefc; color: #274b8c; }
 .chip-linked { background: #e4f0eb; color: var(--accent-dark); }
 .chip-unknown { background: #fdf1dd; color: #8a5a10; }
-.chip-unaffected { background: #eef2f0; color: #55655f; }
+.chip-no-call-path { background: #eef2f0; color: #55655f; }
 .chip-observed { background: #33302b; color: #fff; }
 
 .result h3 { font: 600 13px Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #52635e; margin: 26px 0 4px; }

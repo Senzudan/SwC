@@ -53,7 +53,7 @@
         "mailer.py",
         "render.py"
       ],
-      "unaffected": [
+      "no_call_path": [
         "static_page.py"
       ]
     },
