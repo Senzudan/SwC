@@ -290,7 +290,21 @@ def _observed(file, case_id, provenance, analysis, execution, limits):
         status = (execution or {}).get("status", "missing")
         if status not in EXECUTION_STATUSES:
             status = "not_tested"
-        reason = f"The report says {label}, but complete runtime provenance was not supplied (execution status: {status}). No OBSERVED claim is emitted."
+        required_fields = {
+            "run_id": "run ID",
+            "runtime": "runtime identity",
+            "runtime_version": "runtime version",
+            "completed_at": "completion timestamp",
+        }
+        missing_fields = [
+            label for key, label in required_fields.items()
+            if not isinstance((execution or {}).get(key), str) or not (execution or {}).get(key)
+        ]
+        missing_detail = ", ".join(missing_fields) if missing_fields else "completed execution status"
+        reason = (
+            f"The report says {label}, but complete runtime provenance was not supplied "
+            f"(execution status: {status}; missing: {missing_detail}). No OBSERVED claim is emitted."
+        )
         return _unknown(
             case_id=case_id, path=path, reason=reason, provenance=provenance,
             analysis={**analysis, "method": "runtime_trace"},
