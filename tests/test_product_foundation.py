@@ -20,6 +20,10 @@ def test_product_foundation_pages_and_navigation_exist():
     assert "It is an edit to a program" in help_page
     assert "See What Changes · by Senzudan" in landing
     assert "See What Changes · by Senzudan" in workspace
+    assert "See What Changes · by Senzudan" in landing
+    assert "See What Changes · by Senzudan" in library
+    assert "See What Changes · by Senzudan" in help_page
+    assert 'href="/workspace.html">Open SwC workspace' in landing
     assert 'href="/library.html"' in landing
     assert 'href="/help.html"' in landing
     assert "workspace.html?project=cart_pricing#view-impact" in library
