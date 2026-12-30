@@ -179,7 +179,7 @@ const NOT_TESTED = {
   check('NOT TESTED says unknown is not safe',
     window.document.getElementById('result').textContent.includes('Unknown is not the same as safe'));
   check('NOT TESTED is not scored as a correct guess',
-    window.document.getElementById('result').textContent.includes('no verdict to compare with'));
+    /not scored/i.test(window.document.getElementById('challenge-status').textContent));
 
   setCode(window, { old: 'def f():\n    return 1\n', newCode: 'def f():\n    return 2\n' });
   check('editing the code clears the result and the guess',
