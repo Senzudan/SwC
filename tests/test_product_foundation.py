@@ -35,6 +35,8 @@ def test_product_foundation_pages_and_navigation_exist():
     assert "Paste the complete function definition in both boxes" in workspace
     assert "pytest.mark.parametrize" in help_page
     assert "NOT TESTED" in help_page
+    assert "branching code path" in (ROOT / "web" / "assets" / "swc-mark.svg").read_text(encoding="utf-8")
+    assert "data-platform-roadmap.md" in help_page
 
 
 def test_case_source_registry_distinguishes_candidate_from_available():
@@ -45,7 +47,11 @@ def test_case_source_registry_distinguishes_candidate_from_available():
     assert sources["swe-bench"]["status"] == "candidate_not_imported"
     assert sources["swe-bench"]["execution"]["requires_docker"] is True
     assert sources["bugsinpy"]["status"] == "blocked_license_review"
-    assert sources["bugsinpy"]["repository_license"] == "unknown"
+    assert sources["bugsinpy"]["rights"]["dataset_repository_license"] == "unknown"
+    assert sources["pybughive"]["status"] == "candidate_not_imported"
+    assert sources["pyresbugs"]["granularity"] == "residual_buggy_fixed_snippet_pair"
+    assert sources["pytracebugs"]["granularity"] == "buggy_stable_function_snippet"
+    assert sum(source["execution"]["imported_into_swc"] for source in registry["sources"]) == 1
 
 
 def test_evidence_schema_preserves_four_distinct_claim_types():
