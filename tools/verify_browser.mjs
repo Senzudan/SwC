@@ -97,6 +97,8 @@ async function setCode(page, { old, newCode, name }) {
 }
 
 async function runCase(page, { old, newCode, name = 'f', guess = 'different' }) {
+  const pasteVisible = await page.$eval('#view-compare', (element) => !element.hidden);
+  if (!pasteVisible) await page.click('#tab-compare');
   await setCode(page, { old, newCode, name });
   await page.evaluate((guess) => {
     const radio = document.querySelector(`input[name="guess"][value="${guess}"]`);
@@ -145,19 +147,32 @@ try {
 
   await page.goto(site.base, { waitUntil: 'domcontentloaded' });
 
-  // The picker and editable code should fit into the first laptop viewport.
-  const desktop = await page.evaluate(() => ({
-    height: window.innerHeight,
-    example: document.querySelector('#example').getBoundingClientRect().top,
-    code: document.querySelector('#old-code').getBoundingClientRect().top,
-  }));
-  check('example picker and code begin on the first laptop screen',
-    desktop.example < desktop.height && desktop.code < desktop.height, JSON.stringify(desktop));
-  check('three steps and single-action label are visible',
-    await page.$eval('.step-list', (element) => element.innerText.replace(/\s+/g, ' ').includes('1 Read')
-      && element.innerText.replace(/\s+/g, ' ').includes('2 Guess')
-      && element.innerText.replace(/\s+/g, ' ').includes('3 See what happened'))
-      && await page.$eval('#run', (element) => element.textContent.trim() === 'Lock guess and run'));
+  check('challenge is the first screen',
+    await page.$eval('#view-challenge', (element) => !element.hidden)
+    && await page.$eval('#tab-challenge', (element) => element.getAttribute('aria-selected') === 'true'));
+  check('headline and one-line instruction match the brief',
+    await page.$eval('#title', (element) => element.textContent.trim() === 'Think you know what this change does?')
+    && await page.$eval('.dek', (element) => element.textContent.trim() === 'Guess, then watch both versions run.'));
+  check('the first challenge presents before/after code and two large choices',
+    await page.$eval('#challenge-old-code', (element) => element.textContent.length > 0)
+    && await page.$eval('#challenge-new-code', (element) => element.textContent.length > 0)
+    && await page.$eval('#guess-same', (element) => element.textContent.trim() === 'Same')
+    && await page.$eval('#guess-different', (element) => element.textContent.trim() === 'Different'));
+  check('challenge progress starts at one of eight',
+    await page.$eval('#challenge-progress', (element) => Number(element.max) === 8 && Number(element.value) === 1));
+  await page.click('#guess-different');
+  await page.waitForFunction(() => {
+    const chip = document.querySelector('#result .chip');
+    return chip && chip.textContent.trim() === 'DIFFERENT';
+  }, { timeout: 40000 });
+  check('one click on Different locks the guess and runs the comparison',
+    await page.$eval('#result', (element) => element.textContent.includes('You were right.')
+      || element.textContent.includes('Your guess was off.'))
+    && await page.$eval('#challenge-action', (element) => !element.hidden));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  check('challenge resets to its first card on a fresh page load',
+    await page.$eval('#challenge-progress', (element) => Number(element.value) === 1)
+    && await page.$eval('#tab-challenge', (element) => element.getAttribute('aria-selected') === 'true'));
 
   // 1. The policy the browser actually received for the worker script.
   const policy = await page.evaluate(async () => {
@@ -236,7 +251,7 @@ try {
     }, { timeout: 40000 });
     const verdict = await page.evaluate(() => document.querySelector('#result .chip').textContent.trim());
     check(`example ${key}`, verdict === expected, `${verdict} (expected ${expected})`);
-    const flags = await page.$eval('#result .observed-flags', (element) => element.innerText);
+    const flags = await page.$eval('#result .observed-flags', (element) => element.textContent);
     const expectedFlag = {
       dictGet: 'Exception removed', noneFalsy: 'Output changed', sort: 'Mutation changed',
     }[key];
@@ -279,7 +294,8 @@ try {
   check('light and dark themes have distinct backgrounds', lightBackground !== darkBackground,
     `light=${lightBackground} dark=${darkBackground}`);
 
-  // 11. The narrow phone layout does not overflow horizontally.
+  // 11. Check the primary challenge layout at narrow phone widths.
+  await page.click('#tab-challenge');
   await page.setViewport({ width: 375, height: 812, isMobile: true, hasTouch: true });
   const phone = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
@@ -287,6 +303,13 @@ try {
     columns: getComputedStyle(document.querySelector('.code-grid')).gridTemplateColumns,
   }));
   check('narrow phone layout has no horizontal overflow', phone.scroll <= phone.width && !phone.columns.includes(' '), JSON.stringify(phone));
+  await page.setViewport({ width: 320, height: 740, isMobile: true, hasTouch: true });
+  const narrowPhone = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    scroll: document.documentElement.scrollWidth,
+  }));
+  check('320px phone layout has no horizontal overflow',
+    narrowPhone.scroll <= narrowPhone.width, JSON.stringify(narrowPhone));
 
   // 12. Nothing was fetched from another origin, at any point.
   check('page made no cross-origin request', external.length === 0, external.slice(0, 5).join(' | ') || 'none');
@@ -295,10 +318,10 @@ try {
   check('page reports no unexpected CSP violations', violations.length === 0,
     JSON.stringify(violations).slice(0, 240) || 'none');
 
-  // Challenge mode runs all eight curated cases before presenting its score.
+  // The challenge is the primary view. Resume it and answer all eight cards one at a time.
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
   await page.setViewport({ width: 1280, height: 900 });
-  await page.click('#challenge-action');
+  await page.click('#tab-challenge');
   const challengeVerdicts = {
     noneFalsy: 'DIFFERENT', dictGet: 'DIFFERENT', division: 'DIFFERENT', slice: 'DIFFERENT',
     sort: 'DIFFERENT', setOrder: 'DIFFERENT', copySame: 'NO DIFFERENCE FOUND', sameExcept: 'NO DIFFERENCE FOUND',
@@ -308,12 +331,7 @@ try {
     const key = await page.$eval('#example', (element) => element.value);
     const verdictExpected = challengeVerdicts[key];
     const guess = verdictExpected === 'DIFFERENT' ? 'different' : 'same behaviour';
-    await page.evaluate((guess) => {
-      const radio = document.querySelector(`input[name="guess"][value="${guess}"]`);
-      radio.checked = true;
-      radio.dispatchEvent(new Event('change', { bubbles: true }));
-      document.getElementById('run').click();
-    }, guess);
+    await page.click(guess === 'different' ? '#guess-different' : '#guess-same');
     await page.waitForFunction(() => {
       const result = document.querySelector('#result');
       return result && !result.hidden && result.querySelector('.plain-explanation');
@@ -326,7 +344,7 @@ try {
     await page.click('#challenge-action');
   }
   check('challenge score appears after all eight answers',
-    (await page.$eval('#challenge-status', (element) => element.innerText)).includes(`${challengeScored}/8 scored`));
+    (await page.$eval('#challenge-score', (element) => element.textContent)).includes(`${challengeScored} / ${challengeScored} correct`));
   await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => { window.__copiedChallenge = text; } }, configurable: true }); });
   await page.click('#copy-challenge-result');
   check('copy my result contains the final score', await page.evaluate(() => window.__copiedChallenge.includes('Challenge score:')));
@@ -343,7 +361,7 @@ try {
   ];
   for (const [name, old, newCode, expectedFlag] of flagCases) {
     const outcome = await runCase(page, { old, newCode });
-    const flags = await page.$eval('#result .observed-flags', (element) => element.innerText);
+    const flags = await page.$eval('#result .observed-flags', (element) => element.textContent);
     check(`flag case ${name}`, outcome.verdict === 'DIFFERENT' && flags.includes(expectedFlag) && flags.includes('f('), flags);
   }
 } finally {
