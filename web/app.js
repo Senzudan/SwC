@@ -620,7 +620,7 @@
     const details = el('details', 'result-details');
     details.append(el('summary', null, 'Details'));
     const content = el('div', 'result-detail-content');
-    if (result.terminated) content.append(el('p', null, 'Worker terminated this run.'));
+    if (result.terminated) content.append(el('p', null, 'The worker terminated this run.'));
     if (verdict === 'DIFFERENT') {
       const input = (result.display && result.display.input) || formatInput(result.smallest_differing_input);
       const sides = el('div', 'evidence-grid');
@@ -629,7 +629,7 @@
       content.append(card('Input that showed the difference', [input]));
       content.append(sides);
     } else if (verdict === 'NO DIFFERENCE FOUND') {
-      content.append(el('p', null, 'This is not proof of equivalence. No difference was found among the inputs tried.'));
+      content.append(el('p', null, "No difference found is not proof of equivalence. No difference was found among the inputs tried."));
     } else {
       content.append(el('p', null,
         'Unknown is not the same as safe. A run that could not be completed does not tell you whether the change behaves the same or differently.'));
