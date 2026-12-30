@@ -141,10 +141,9 @@ function lockImpact(window, names) {
   const { window } = dom;
   const doc = window.document;
 
-  check('the challenge view is the default',
-    doc.getElementById('view-challenge').hidden === false
-    && doc.getElementById('view-compare').hidden === true
-    && doc.getElementById('view-impact').hidden === true);
+  check('the single-function view is the default',
+    doc.getElementById('view-impact').hidden === true
+    && doc.getElementById('view-compare').hidden === false);
   check('the project tab starts unselected',
     doc.getElementById('tab-impact').getAttribute('aria-selected') === 'false');
 
@@ -154,8 +153,7 @@ function lockImpact(window, names) {
     && doc.getElementById('view-compare').hidden === true);
   check('the project tab becomes the selected tab',
     doc.getElementById('tab-impact').getAttribute('aria-selected') === 'true'
-    && doc.getElementById('tab-compare').getAttribute('aria-selected') === 'false'
-    && doc.getElementById('tab-challenge').getAttribute('aria-selected') === 'false');
+    && doc.getElementById('tab-compare').getAttribute('aria-selected') === 'false');
 
   await waitFor(() => doc.querySelectorAll('#impact-example option').length > 0, 'the examples');
   check('the bundle is fetched once from the app origin',
@@ -227,17 +225,16 @@ function lockImpact(window, names) {
     && realResult.files.every((file) => text.includes(file.name)));
   check('static labels are shown next to observed labels',
     ['CHANGED', 'LINKED', 'NO CALL PATH', 'SAME'].every((label) => text.includes(label)));
-  check('the linked-but-observed-same case is explained by name',
-    text.includes('A linked file can still behave the same') && text.includes('badge.py'));
-  check('the no-link but changed case leads with the requested wording',
-    text.includes('This file had no link to the change. It changed anyway.')
-    && text.includes('formatting.py'));
+  check('the linked-but-unaffected case is called out by name',
+    text.includes('Linked but not affected') && text.includes('badge.py'));
+  check('a file with no call path that still moved is called out',
+    text.includes('No call path, still different') && text.includes('formatting.py'));
   check('the result repeats that coverage is incomplete',
     text.includes('not complete impact coverage'));
   check('the scoreboard scores the guess against what ran',
-    text.includes('changed files predicted'));
-  check('files that changed but were not selected are named',
-    text.includes('You did not select') && text.includes('invoice.py'));
+    text.includes('of your picks changed behaviour'));
+  check('files that changed but were not picked are named',
+    text.includes('You did not pick') && text.includes('invoice.py'));
   check('per-file evidence carries a resolved call path',
     text.includes('invoice.invoice_total -> cart.checkout_total -> pricing.discount_for'));
   check('the entry point outcomes for both versions are listed',

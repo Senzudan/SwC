@@ -448,9 +448,6 @@
     for (const file of data.files) {
       const block = el('div', 'file-evidence');
       block.append(el('h4', null, file.name));
-      const rawLabels = el('span', 'sr-only');
-      rawLabels.append(staticChip(file.static), observedChip(file.observed));
-      block.append(rawLabels);
       const list = el('ul', 'evidence-list');
       list.append(el('li', null, `Static: ${file.static}; observed: ${file.observed}`));
       if (file.changed_functions.length) {

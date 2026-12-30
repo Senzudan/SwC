@@ -620,7 +620,7 @@
     const details = el('details', 'result-details');
     details.append(el('summary', null, 'Details'));
     const content = el('div', 'result-detail-content');
-    if (result.terminated) content.append(el('p', null, 'The worker was terminated.'));
+    if (result.terminated) content.append(el('p', null, 'Worker terminated this run.'));
     if (verdict === 'DIFFERENT') {
       const input = (result.display && result.display.input) || formatInput(result.smallest_differing_input);
       const sides = el('div', 'evidence-grid');

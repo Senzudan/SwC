@@ -147,19 +147,32 @@ try {
 
   await page.goto(site.base, { waitUntil: 'domcontentloaded' });
 
-  // The picker and editable code should fit into the first laptop viewport.
-  const desktop = await page.evaluate(() => ({
-    height: window.innerHeight,
-    example: document.querySelector('#example').getBoundingClientRect().top,
-    code: document.querySelector('#old-code').getBoundingClientRect().top,
-  }));
-  check('example picker and code begin on the first laptop screen',
-    desktop.example < desktop.height && desktop.code < desktop.height, JSON.stringify(desktop));
-  check('three steps and single-action label are visible',
-    await page.$eval('.step-list', (element) => element.innerText.replace(/\s+/g, ' ').includes('1 Read')
-      && element.innerText.replace(/\s+/g, ' ').includes('2 Guess')
-      && element.innerText.replace(/\s+/g, ' ').includes('3 See what happened'))
-      && await page.$eval('#run', (element) => element.textContent.trim() === 'Lock guess and run'));
+  check('challenge is the first screen',
+    await page.$eval('#view-challenge', (element) => !element.hidden)
+    && await page.$eval('#tab-challenge', (element) => element.getAttribute('aria-selected') === 'true'));
+  check('headline and one-line instruction match the brief',
+    await page.$eval('#title', (element) => element.textContent.trim() === 'Think you know what this change does?')
+    && await page.$eval('.dek', (element) => element.textContent.trim() === 'Guess, then watch both versions run.'));
+  check('the first challenge presents before/after code and two large choices',
+    await page.$eval('#challenge-old-code', (element) => element.textContent.length > 0)
+    && await page.$eval('#challenge-new-code', (element) => element.textContent.length > 0)
+    && await page.$eval('#guess-same', (element) => element.textContent.trim() === 'Same')
+    && await page.$eval('#guess-different', (element) => element.textContent.trim() === 'Different'));
+  check('challenge progress starts at one of eight',
+    await page.$eval('#challenge-progress', (element) => Number(element.max) === 8 && Number(element.value) === 1));
+  await page.click('#guess-different');
+  await page.waitForFunction(() => {
+    const chip = document.querySelector('#result .chip');
+    return chip && chip.textContent.trim() === 'DIFFERENT';
+  }, { timeout: 40000 });
+  check('one click on Different locks the guess and runs the comparison',
+    await page.$eval('#result', (element) => element.textContent.includes('You were right.')
+      || element.textContent.includes('Your guess was off.'))
+    && await page.$eval('#challenge-action', (element) => !element.hidden));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  check('challenge resets to its first card on a fresh page load',
+    await page.$eval('#challenge-progress', (element) => Number(element.value) === 1)
+    && await page.$eval('#tab-challenge', (element) => element.getAttribute('aria-selected') === 'true'));
 
   // 1. The policy the browser actually received for the worker script.
   const policy = await page.evaluate(async () => {
@@ -281,7 +294,8 @@ try {
   check('light and dark themes have distinct backgrounds', lightBackground !== darkBackground,
     `light=${lightBackground} dark=${darkBackground}`);
 
-  // 11. The narrow phone layout does not overflow horizontally.
+  // 11. Check the primary challenge layout at narrow phone widths.
+  await page.click('#tab-challenge');
   await page.setViewport({ width: 375, height: 812, isMobile: true, hasTouch: true });
   const phone = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
