@@ -52,10 +52,11 @@
 
   /* ------------------------------------------------------------------ tabs */
 
-  function selectView(name) {
+  function selectView(name, options = {}) {
     for (const key of Object.keys(tabs)) {
       const active = key === name;
       tabs[key].setAttribute('aria-selected', String(active));
+      tabs[key].tabIndex = active ? 0 : -1;
       tabs[key].classList.toggle('tab-active', active);
       panels[key].hidden = !active;
     }
@@ -65,11 +66,34 @@
       if (window.swcChallenge) window.swcChallenge.pause();
     }
     if (name === 'impact') ensureBundle();
+    if (options.focus) tabs[name].focus();
   }
 
-  tabs.challenge.addEventListener('click', () => selectView('challenge'));
-  tabs.compare.addEventListener('click', () => selectView('compare'));
-  tabs.impact.addEventListener('click', () => selectView('impact'));
+  function handleTabKeydown(event) {
+    const currentKey = Object.keys(tabs).find((key) => tabs[key] === event.currentTarget);
+    if (!currentKey) return;
+    const order = Object.keys(tabs);
+    const currentIndex = order.indexOf(currentKey);
+    let nextIndex = currentIndex;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIndex = (currentIndex + 1) % order.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIndex = (currentIndex - 1 + order.length) % order.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = order.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    selectView(order[nextIndex], { focus: true });
+  }
+
+  for (const key of Object.keys(tabs)) {
+    tabs[key].addEventListener('click', () => selectView(key));
+    tabs[key].addEventListener('keydown', handleTabKeydown);
+  }
 
   /* --------------------------------------------------------------- helpers */
 
@@ -104,8 +128,8 @@
     return chip(label, OBSERVED_CHIPS[label] || 'chip-untested');
   }
 
-  function table(headers, rows) {
-    const element = el('table', 'inputs');
+  function table(headers, rows, className = '') {
+    const element = el('table', className ? 'inputs ' + className : 'inputs');
     const head = el('tr');
     for (const header of headers) head.append(el('th', null, header));
     const thead = el('thead');
@@ -114,8 +138,9 @@
     const body = el('tbody');
     for (const cells of rows) {
       const row = el('tr');
-      for (const cell of cells) {
+      for (const [index, cell] of cells.entries()) {
         const td = el('td');
+        td.dataset.label = headers[index] || '';
         if (cell instanceof Node) td.append(cell);
         else td.textContent = String(cell);
         row.append(td);
@@ -401,6 +426,7 @@
         file.observed === 'CHANGED' ? 'Yes'
           : file.observed === 'SAME' ? 'No' : 'Not exercised',
       ]),
+      'file-summary-table',
     ));
 
     if (linkedSame.length) {

@@ -156,6 +156,28 @@ function lockImpact(window, names) {
     doc.getElementById('tab-impact').getAttribute('aria-selected') === 'true'
     && doc.getElementById('tab-compare').getAttribute('aria-selected') === 'false'
     && doc.getElementById('tab-challenge').getAttribute('aria-selected') === 'false');
+  check('only the selected tab is in the tab sequence',
+    doc.getElementById('tab-impact').tabIndex === 0
+    && doc.getElementById('tab-compare').tabIndex === -1
+    && doc.getElementById('tab-challenge').tabIndex === -1);
+  const arrowEvent = new window.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true });
+  doc.getElementById('tab-impact').dispatchEvent(arrowEvent);
+  check('ArrowLeft moves to the previous tab and focuses it',
+    arrowEvent.defaultPrevented
+    && doc.getElementById('tab-compare').getAttribute('aria-selected') === 'true'
+    && doc.activeElement === doc.getElementById('tab-compare'));
+  const homeEvent = new window.KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true });
+  doc.getElementById('tab-compare').dispatchEvent(homeEvent);
+  check('Home returns to the first tab',
+    homeEvent.defaultPrevented
+    && doc.getElementById('tab-challenge').getAttribute('aria-selected') === 'true'
+    && doc.activeElement === doc.getElementById('tab-challenge'));
+  const endEvent = new window.KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true });
+  doc.getElementById('tab-challenge').dispatchEvent(endEvent);
+  check('End moves to the last tab',
+    endEvent.defaultPrevented
+    && doc.getElementById('tab-impact').getAttribute('aria-selected') === 'true'
+    && doc.activeElement === doc.getElementById('tab-impact'));
 
   await waitFor(() => doc.querySelectorAll('#impact-example option').length > 0, 'the examples');
   check('the bundle is fetched once from the app origin',
@@ -225,6 +247,9 @@ function lockImpact(window, names) {
   check('the file table lists every file with both labels',
     doc.querySelectorAll('#impact-result table.inputs tbody tr').length >= realResult.files.length
     && realResult.files.every((file) => text.includes(file.name)));
+  check('the file summary table carries mobile-readable column labels',
+    doc.querySelectorAll('#impact-result .file-summary-table td[data-label]').length === realResult.files.length * 3
+    && Array.from(doc.querySelectorAll('#impact-result .file-summary-table td')).every((cell) => cell.dataset.label));
   check('static labels are shown next to observed labels',
     ['CHANGED', 'LINKED', 'NO CALL PATH', 'SAME'].every((label) => text.includes(label)));
   check('the linked-but-observed-same case is explained by name',

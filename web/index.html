@@ -11,7 +11,13 @@
 <body>
   <main class="page-shell">
     <header class="masthead">
-      <span class="wordmark" aria-label="Senzudan">Senzudan</span>
+      <div class="brand-lockup" aria-label="Senzudan">
+        <svg class="brand-mark" viewBox="0 0 512 512" role="img" aria-label="Senzudan mark" focusable="false">
+          <path fill="currentColor" d="M437 88H281c-28 0-50 10-70 30l-83 83c-22 22-31 43-25 65 7 25 35 40 60 31 10-3 19-10 28-19l79-79c14-14 29-20 48-20h35c24 0 43-9 57-25l38-44c7-8 2-22-11-22Z"/>
+          <path fill="currentColor" d="M75 424h155c28 0 51-10 72-30l85-85c22-22 31-44 25-65-7-25-35-40-60-31-10 3-19 10-28 19l-81 81c-14 14-29 20-48 20h-34c-24 0-43 9-57 25l-39 44c-7 8-2 22 10 22Z"/>
+        </svg>
+        <span class="wordmark">Senzudan</span>
+      </div>
     </header>
 
     <section id="view-challenge" class="view" role="tabpanel" aria-labelledby="tab-challenge">
@@ -57,9 +63,9 @@
     </section>
 
     <nav class="view-tabs" role="tablist" aria-label="Other views">
-      <button id="tab-challenge" class="tab tab-active" type="button" role="tab" aria-selected="true" aria-controls="view-challenge">Challenge</button>
-      <button id="tab-compare" class="tab" type="button" role="tab" aria-selected="false" aria-controls="view-compare">Paste your own</button>
-      <button id="tab-impact" class="tab" type="button" role="tab" aria-selected="false" aria-controls="view-impact">Whole project</button>
+      <button id="tab-challenge" class="tab tab-active" type="button" role="tab" tabindex="0" aria-selected="true" aria-controls="view-challenge">Challenge</button>
+      <button id="tab-compare" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-compare">Paste your own</button>
+      <button id="tab-impact" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-impact">Whole project</button>
     </nav>
 
     <section id="view-compare" class="view secondary-view" role="tabpanel" aria-labelledby="tab-compare" hidden>

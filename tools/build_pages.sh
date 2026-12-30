@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-npm install
+npm ci
 python3 tools/vendor_pyodide.py
 python3 tools/vendor_pyodide.py --check
 # Cloudflare Pages serves this directory verbatim, including its _headers file.

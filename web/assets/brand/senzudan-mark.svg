@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Senzudan mark</title>
+  <rect x="1" y="1" width="510" height="510" rx="42" fill="#f8f7f7" stroke="#c8ccce" stroke-width="4"/>
+  <path fill="#090909" d="M437 88H281c-28 0-50 10-70 30l-83 83c-22 22-31 43-25 65 7 25 35 40 60 31 10-3 19-10 28-19l79-79c14-14 29-20 48-20h35c24 0 43-9 57-25l38-44c7-8 2-22-11-22Z"/>
+  <path fill="#090909" d="M75 424h155c28 0 51-10 72-30l85-85c22-22 31-44 25-65-7-25-35-40-60-31-10 3-19 10-28 19l-81 81c-14 14-29 20-48 20h-34c-24 0-43 9-57 25l-39 44c-7 8-2 22 10 22Z"/>
+</svg>

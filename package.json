@@ -11,13 +11,14 @@
     "verify:corpus": "python3 tools/run_differential.py",
     "verify:guard": "node tools/pyodide_probe.mjs",
     "verify:impact": "node tools/impact_smoke.mjs",
-    "verify:browser": "node tools/verify_browser.mjs"
+    "verify:browser": "node tools/verify_browser.mjs",
+    "verify:ui": "node tools/ui_smoke.mjs"
   },
   "dependencies": {
     "pyodide": "0.27.8"
   },
   "devDependencies": {
     "jsdom": "31.3.0",
-    "puppeteer-core": "24.10.2"
+    "puppeteer-core": "26.3.0"
   }
 }

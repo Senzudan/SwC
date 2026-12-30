@@ -1,14 +1,14 @@
 # This file had no link to the change. It changed anyway.
 
-You edit one function. Which files now behave differently?
+You edit one function. Guess first: will the behaviour stay the same or change?
 
-In our cart example, one file that calls the changed code behaved the same. Another, with no call path to it, behaved differently. We only saw that by running both versions.
+In our cart example, one file linked to the changed code behaved the same. Another, with no resolved call path to it, changed when the project ran. Static links and observed behaviour told different stories.
 
 See What Changes, by Senzudan, is a learning prototype for Python. You guess first, then see what running the old and new code showed.
 
 It covers single functions and three prepared multi-file examples. The examples are invented, results apply only to the inputs tried, and we haven't yet measured whether it helps people learn.
 
-Try it: [link]
-Code: [link]
+Try it: https://swc-a4x.pages.dev
+Code: https://github.com/gagankishoreint-glitch/SwC
 
 Before you run it, what's your guess?
