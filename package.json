@@ -5,6 +5,7 @@
   "description": "Static Pyodide prototype of See What Changes.",
   "type": "module",
   "scripts": {
+    "build:pages": "sh tools/build_pages.sh",
     "vendor": "python3 tools/vendor_pyodide.py",
     "serve": "python3 tools/serve_web.py",
     "verify:corpus": "python3 tools/run_differential.py",

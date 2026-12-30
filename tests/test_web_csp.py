@@ -9,6 +9,7 @@ them, so a second policy silently tightens and a sloppy one silently wins).
 """
 
 import http.client
+import json
 import socket
 import subprocess
 import sys
@@ -211,6 +212,44 @@ def test_embedding_override_changes_only_frame_ancestors(server, embedding_serve
     relaxed_worker = directives(policy(get(embedding_server, "/worker.js")[1]))
     assert strict_worker == relaxed_worker
     assert relaxed_worker["frame-ancestors"] == ["'none'"]
+
+
+def test_cloudflare_pages_headers_match_static_server_policy():
+    """The deployable Cloudflare Pages rules match the local server's security headers."""
+    headers_file = (ROOT / "web" / "_headers").read_text(encoding="utf-8")
+    from tools.serve_web import COMMON_HEADERS, DOCUMENT_CSP, LONG_CACHE, NO_STORE, WORKER_CSP
+
+    assert headers_file.count("Content-Security-Policy:") == 3
+    assert "Content-Security-Policy: " + DOCUMENT_CSP in headers_file
+    assert "Content-Security-Policy: " + WORKER_CSP in headers_file
+    assert "frame-ancestors 'none'" in headers_file
+    assert "frame-ancestors 'self'" not in headers_file
+    assert "Cache-Control: " + NO_STORE in headers_file
+    assert "Cache-Control: " + LONG_CACHE in headers_file
+    for name, value in COMMON_HEADERS.items():
+        assert f"{name}: {value}" in headers_file
+    blocks = {}
+    current = None
+    for line in headers_file.splitlines():
+        if line and not line[0].isspace() and line.startswith("/"):
+            current = line
+            blocks[current] = []
+        elif current and line.strip():
+            blocks[current].append(line.strip())
+    assert "/" in blocks and "/index.html" in blocks
+    assert blocks["/"] == ["Content-Security-Policy: " + DOCUMENT_CSP]
+    assert blocks["/index.html"] == ["Content-Security-Policy: " + DOCUMENT_CSP]
+    assert blocks["/worker.js"].count("Content-Security-Policy: " + WORKER_CSP) == 1
+
+
+def test_pages_build_outputs_headers_and_vendored_pyodide():
+    manifest = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+    assert manifest["scripts"]["build:pages"] == "sh tools/build_pages.sh"
+    script = (ROOT / "tools" / "build_pages.sh").read_text(encoding="utf-8")
+    assert "npm install" in script
+    assert "python3 tools/vendor_pyodide.py" in script
+    assert "test -f web/_headers" in script
+    assert "web/" in script
 
 
 def test_vendored_runtime_is_cacheable_and_typed(server):

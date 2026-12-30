@@ -96,7 +96,6 @@ function lockGuess(window, value) {
   const radio = window.document.querySelector(`input[name="guess"][value="${value}"]`);
   radio.checked = true;
   radio.dispatchEvent(new window.Event('change', { bubbles: true }));
-  window.document.getElementById('lock-guess').click();
 }
 
 function setCode(window, { old, newCode }) {
@@ -150,9 +149,9 @@ const NOT_TESTED = {
   const { window } = dom;
   const runButton = window.document.getElementById('run');
 
-  check('reveal is disabled before a guess is locked', runButton.disabled === true);
+  check('run is available before choosing a guess', runButton.disabled === false);
   lockGuess(window, 'different');
-  check('reveal is enabled after locking a guess', runButton.disabled === false);
+  check('run remains available after choosing a guess', runButton.disabled === false);
 
   clickRun(window);
   const verdict = await waitFor(() => verdictOf(window), 'first verdict');
@@ -184,7 +183,7 @@ const NOT_TESTED = {
 
   setCode(window, { old: 'def f():\n    return 1\n', newCode: 'def f():\n    return 2\n' });
   check('editing the code clears the result and the guess',
-    window.document.getElementById('result').hidden === true && runButton.disabled === true);
+    window.document.getElementById('result').hidden === true && runButton.disabled === false);
   dom.window.close();
 }
 

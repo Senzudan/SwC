@@ -154,13 +154,16 @@ def test_three_verdicts_and_the_no_proof_caveat_are_visible_to_the_user():
     assert "Unknown is not the same as safe" in APP
 
 
-def test_guess_must_be_locked_before_running_and_edits_clear_it():
+def test_single_run_action_requires_a_guess_and_edits_clear_it():
     assert 'runButton.disabled = false' in APP
-    lock_handler = APP[APP.index("lockButton.addEventListener"):APP.index("runButton.addEventListener")]
-    assert "if (!selected)" in lock_handler
-    assert "lockedFingerprint = fingerprint()" in lock_handler
-    assert "resetGuess(" in APP
-    assert "your guess and any previous result were cleared" in APP
+    assert 'Choose same behaviour or different first.' in APP
+    run_handler = APP[APP.index("runButton.addEventListener"):APP.index("/* --------------------------------------------------------------- rendering */")]
+    assert 'if (!selected)' in run_handler
+    assert 'lockedFingerprint = fingerprint()' in run_handler
+    assert 'resetGuess(' in APP
+    assert 'your guess and any previous result were cleared' in APP
+    assert 'lockButton' not in APP
+    assert 'lock-guess' not in INDEX
 
 
 def test_examples_match_the_docker_prototype():

@@ -132,7 +132,6 @@ const chipText = (window) => {
 
 function lockImpact(window, names) {
   for (const box of boxes(window)) box.checked = names.includes(box.value);
-  window.document.getElementById('impact-lock').click();
 }
 
 /* 1. Tab switching and the bundle ---------------------------------------- */
@@ -192,20 +191,16 @@ function lockImpact(window, names) {
   doc.getElementById('tab-impact').click();
   await waitFor(() => boxes(window).length > 0, 'the file choices');
 
-  check('reveal is disabled before a guess is locked', reveal.disabled === true);
+  check('run is enabled when the prepared project is loaded', reveal.disabled === false);
 
   lockImpact(window, ['cart.py', 'pricing.py']);
-  check('reveal is enabled after locking a guess', reveal.disabled === false);
-  check('the notice says how many files you picked',
-    doc.getElementById('impact-notice').textContent.includes('2 files'),
-    doc.getElementById('impact-notice').textContent);
+  check('choosing files keeps the single run button available', reveal.disabled === false);
 
   const firstBox = boxes(window)[0];
   firstBox.checked = !firstBox.checked;
   firstBox.dispatchEvent(new window.Event('change', { bubbles: true }));
-  check('changing the selection clears the guess',
-    reveal.disabled === true
-    && doc.getElementById('impact-notice').textContent.includes('cleared'));
+  check('changing the selection clears the previous result and allows another run',
+    reveal.disabled === false && doc.getElementById('impact-result').hidden === true);
 
   lockImpact(window, ['cart.py', 'pricing.py']);
   reveal.click();
@@ -251,9 +246,9 @@ function lockImpact(window, names) {
   select.value = 'date_formatting';
   select.dispatchEvent(new window.Event('change', { bubbles: true }));
   await waitFor(() => boxes(window).length === 6, 'the date project files');
-  check('switching project rebuilds the choices and clears the result',
+  check('switching project rebuilds choices, clears results, and allows a new run',
     doc.getElementById('impact-result').hidden === true
-    && reveal.disabled === true
+    && reveal.disabled === false
     && boxes(window).every((box) => box.checked === false));
   dom.window.close();
 }
@@ -267,10 +262,7 @@ function lockImpact(window, names) {
   doc.getElementById('tab-impact').click();
   await waitFor(() => boxes(window).length > 0, 'the file choices');
   lockImpact(window, []);
-  check('an empty guess is accepted and described',
-    doc.getElementById('impact-notice').textContent.includes('no file to change behaviour'),
-    doc.getElementById('impact-notice').textContent);
-  check('an empty guess still enables the reveal',
+  check('an empty selection is accepted and run stays enabled',
     doc.getElementById('impact-run').disabled === false);
   dom.window.close();
 }

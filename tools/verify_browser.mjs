@@ -102,7 +102,6 @@ async function runCase(page, { old, newCode, name = 'f', guess = 'different' }) 
     const radio = document.querySelector(`input[name="guess"][value="${guess}"]`);
     radio.checked = true;
     radio.dispatchEvent(new Event('change', { bubbles: true }));
-    document.getElementById('lock-guess').click();
     document.getElementById('run').click();
   }, guess);
   await page.waitForFunction(() => {
@@ -144,8 +143,23 @@ try {
     });
   });
 
-  // 1. The policy the browser actually received for the worker script.
   await page.goto(site.base, { waitUntil: 'domcontentloaded' });
+
+  // The picker and editable code should fit into the first laptop viewport.
+  const desktop = await page.evaluate(() => ({
+    height: window.innerHeight,
+    example: document.querySelector('#example').getBoundingClientRect().top,
+    code: document.querySelector('#old-code').getBoundingClientRect().top,
+  }));
+  check('example picker and code begin on the first laptop screen',
+    desktop.example < desktop.height && desktop.code < desktop.height, JSON.stringify(desktop));
+  check('three steps and single-action label are visible',
+    await page.$eval('.step-list', (element) => element.innerText.replace(/\s+/g, ' ').includes('1 Read')
+      && element.innerText.replace(/\s+/g, ' ').includes('2 Guess')
+      && element.innerText.replace(/\s+/g, ' ').includes('3 See what happened'))
+      && await page.$eval('#run', (element) => element.textContent.trim() === 'Lock guess and run'));
+
+  // 1. The policy the browser actually received for the worker script.
   const policy = await page.evaluate(async () => {
     const response = await fetch('/worker.js');
     return response.headers.get('content-security-policy');
@@ -187,29 +201,33 @@ try {
   check('a new run works after a terminated run', recovery.verdict === 'DIFFERENT', recovery.verdict);
 
   // 5. No state survives between runs.
-  const isolation = await runCase(page, {
-    old:
-      'import builtins\n' +
-      'builtins.LEAKED_BY_EARLIER_RUN = True\n' +
-      'def f():\n' +
-      "    return hasattr(builtins, 'LEAKED_BY_EARLIER_RUN')\n",
-    newCode: "def f():\n    return False\n",
+  const seedState = await runCase(page, {
+    old: 'import builtins\ndef f():\n    builtins.LEAKED_BY_EARLIER_RUN = True\n    return True\n',
+    newCode: 'import builtins\ndef f():\n    builtins.LEAKED_BY_EARLIER_RUN = True\n    return True\n',
     guess: 'same behaviour',
   });
-  // If a previous run's builtins leaked in, hasattr would be True and this would
-  // be DIFFERENT. Note the leak is set by the *same* run here, so the check that
-  // matters is that the value observed is False.
-  check('each run starts with a clean interpreter', isolation.verdict === 'NO DIFFERENCE FOUND',
-    `verdict=${isolation.verdict}`);
+  const isolation = await runCase(page, {
+    old: "import builtins\ndef f():\n    return hasattr(builtins, 'LEAKED_BY_EARLIER_RUN')\n",
+    newCode: 'def f():\n    return False\n',
+    guess: 'same behaviour',
+  });
+  check('each run starts with a clean interpreter',
+    seedState.verdict === 'NO DIFFERENCE FOUND' && isolation.verdict === 'NO DIFFERENCE FOUND',
+    `seed=${seedState.verdict} next=${isolation.verdict}`);
 
-  // 6. The three built-in examples.
-  for (const [key, expected] of [['clamp', 'DIFFERENT'], ['unique', 'DIFFERENT'], ['mutation', 'DIFFERENT']]) {
+  // 6. The built-in examples.
+  for (const [key, expected] of [
+    ['clamp', 'DIFFERENT'], ['unique', 'DIFFERENT'], ['mutation', 'DIFFERENT'],
+    ['noneFalsy', 'DIFFERENT'], ['dictGet', 'DIFFERENT'], ['division', 'DIFFERENT'],
+    ['slice', 'DIFFERENT'], ['sort', 'DIFFERENT'], ['copy', 'DIFFERENT'],
+    ['copySame', 'NO DIFFERENCE FOUND'], ['setOrder', 'DIFFERENT'],
+    ['widerExcept', 'DIFFERENT'], ['sameExcept', 'NO DIFFERENCE FOUND'],
+  ]) {
     await page.select('#example', key);
     await page.evaluate(() => {
       const radio = document.querySelector('input[name="guess"][value="different"]');
       radio.checked = true;
       radio.dispatchEvent(new Event('change', { bubbles: true }));
-      document.getElementById('lock-guess').click();
       document.getElementById('run').click();
     });
     await page.waitForFunction(() => {
@@ -218,15 +236,116 @@ try {
     }, { timeout: 40000 });
     const verdict = await page.evaluate(() => document.querySelector('#result .chip').textContent.trim());
     check(`example ${key}`, verdict === expected, `${verdict} (expected ${expected})`);
+    const flags = await page.$eval('#result .observed-flags', (element) => element.innerText);
+    const expectedFlag = {
+      dictGet: 'Exception removed', noneFalsy: 'Output changed', sort: 'Mutation changed',
+    }[key];
+    if (expectedFlag) check(`observed flag ${key} names the witness`, flags.includes(expectedFlag) && flags.includes('f('), flags);
+    if (key === 'sameExcept') check('same result says nothing found in N inputs', /nothing found in \d+ inputs/.test(flags), flags);
   }
 
-  // 7. Nothing was fetched from another origin, at any point.
+  // 7. Editing after a result clears the stale evidence.
+  await page.evaluate(() => {
+    const field = document.getElementById('new-code');
+    field.value += '# edited after result\\n';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  check('editing after a result clears that result', await page.$eval('#result', (element) => element.hidden));
+
+  // 8. Syntax errors remain NOT TESTED rather than becoming a behavior verdict.
+  const syntax = await runCase(page, {
+    old: 'def f(:\\n    return 1\\n', newCode: 'def f():\\n    return 1\\n',
+  });
+  check('syntax error is reported as NOT TESTED', syntax.verdict === 'NOT TESTED' && /syntax/i.test(syntax.text));
+
+  // 9. Whole project tab loads the prepared project bundle.
+  await page.click('#tab-impact');
+  await page.waitForFunction(() => document.querySelectorAll('#impact-example option').length > 0, { timeout: 10000 });
+  check('Whole project tab opens with prepared examples', await page.$eval('#view-impact', (element) => !element.hidden));
+  check('Whole project run button is available', await page.$eval('#impact-run', (element) => element.disabled === false));
+  await page.click('#impact-run');
+  await page.waitForFunction(() => {
+    const result = document.querySelector('#impact-result');
+    return result && !result.hidden && /OBSERVED|NOT TESTED/.test(result.innerText);
+  }, { timeout: 40000 });
+  check('Whole project tab runs and renders its result',
+    await page.$eval('#impact-result', (element) => !element.hidden && element.innerText.length > 0));
+
+  // 10. Light and dark system themes apply readable page surfaces.
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
+  const lightBackground = await page.$eval('body', (element) => getComputedStyle(element).backgroundColor);
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
+  const darkBackground = await page.$eval('body', (element) => getComputedStyle(element).backgroundColor);
+  check('light and dark themes have distinct backgrounds', lightBackground !== darkBackground,
+    `light=${lightBackground} dark=${darkBackground}`);
+
+  // 11. The narrow phone layout does not overflow horizontally.
+  await page.setViewport({ width: 375, height: 812, isMobile: true, hasTouch: true });
+  const phone = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    scroll: document.documentElement.scrollWidth,
+    columns: getComputedStyle(document.querySelector('.code-grid')).gridTemplateColumns,
+  }));
+  check('narrow phone layout has no horizontal overflow', phone.scroll <= phone.width && !phone.columns.includes(' '), JSON.stringify(phone));
+
+  // 12. Nothing was fetched from another origin, at any point.
   check('page made no cross-origin request', external.length === 0, external.slice(0, 5).join(' | ') || 'none');
 
   const violations = await page.evaluate(() => window.__cspViolations);
-  check('CSP violations were reported to the page',
-    violations.some((item) => /connect-src|script-src|worker-src/.test(item.directive)),
-    JSON.stringify(violations).slice(0, 240));
+  check('page reports no unexpected CSP violations', violations.length === 0,
+    JSON.stringify(violations).slice(0, 240) || 'none');
+
+  // Challenge mode runs all eight curated cases before presenting its score.
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.click('#challenge-action');
+  const challengeVerdicts = {
+    noneFalsy: 'DIFFERENT', dictGet: 'DIFFERENT', division: 'DIFFERENT', slice: 'DIFFERENT',
+    sort: 'DIFFERENT', setOrder: 'DIFFERENT', copySame: 'NO DIFFERENCE FOUND', sameExcept: 'NO DIFFERENCE FOUND',
+  };
+  let challengeScored = 0;
+  for (let index = 0; index < 8; index += 1) {
+    const key = await page.$eval('#example', (element) => element.value);
+    const verdictExpected = challengeVerdicts[key];
+    const guess = verdictExpected === 'DIFFERENT' ? 'different' : 'same behaviour';
+    await page.evaluate((guess) => {
+      const radio = document.querySelector(`input[name="guess"][value="${guess}"]`);
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+      document.getElementById('run').click();
+    }, guess);
+    await page.waitForFunction(() => {
+      const result = document.querySelector('#result');
+      return result && !result.hidden && result.querySelector('.plain-explanation');
+    }, { timeout: 40000 });
+    const actual = await page.$eval('#result .chip', (element) => element.textContent.trim());
+    const explain = await page.$eval('#result .plain-explanation', (element) => element.textContent.trim().split(/(?<=[.!?])\s+/).length);
+    check(`challenge example ${key}`, actual === verdictExpected, `${actual} (expected ${verdictExpected})`);
+    check(`challenge explanation ${key} has two sentences`, explain === 2, `${explain} sentences`);
+    if (actual === verdictExpected) challengeScored += 1;
+    await page.click('#challenge-action');
+  }
+  check('challenge score appears after all eight answers',
+    (await page.$eval('#challenge-status', (element) => element.innerText)).includes(`${challengeScored}/8 scored`));
+  await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => { window.__copiedChallenge = text; } }, configurable: true }); });
+  await page.click('#copy-challenge-result');
+  check('copy my result contains the final score', await page.evaluate(() => window.__copiedChallenge.includes('Challenge score:')));
+  check('challenge includes two observed same-result cases',
+    challengeScored === 8 && Object.values(challengeVerdicts).filter((verdict) => verdict === 'NO DIFFERENCE FOUND').length >= 2,
+    `${challengeScored}/8 scored`);
+
+  const flagCases = [
+    ['new exception', 'def f(x: int):\n    return x + 1\n', 'def f(x: int):\n    return 1 / 0\n', 'New exception'],
+    ['exception removed', 'def f(x: int):\n    return 1 / 0\n', 'def f(x: int):\n    return x\n', 'Exception removed'],
+    ['return type changed', 'def f(x: int):\n    return x\n', 'def f(x: int):\n    return float(x)\n', 'Return type changed'],
+    ['mutation changed', 'def f(items: list[int]):\n    items.sort()\n    return items\n', 'def f(items: list[int]):\n    return sorted(items)\n', 'Mutation changed'],
+    ['output changed', 'def f(x: int):\n    return x\n', 'def f(x: int):\n    return x + 1\n', 'Output changed'],
+  ];
+  for (const [name, old, newCode, expectedFlag] of flagCases) {
+    const outcome = await runCase(page, { old, newCode });
+    const flags = await page.$eval('#result .observed-flags', (element) => element.innerText);
+    check(`flag case ${name}`, outcome.verdict === 'DIFFERENT' && flags.includes(expectedFlag) && flags.includes('f('), flags);
+  }
 } finally {
   await browser.close();
   await canary.close();
