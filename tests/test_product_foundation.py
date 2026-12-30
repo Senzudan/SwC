@@ -27,7 +27,7 @@ def test_product_foundation_pages_and_navigation_exist():
     assert "workspace.html?project=input_validation#view-impact" in library
     assert "Static view" in workspace
     assert "Run results" in workspace
-    assert "A connection does not prove a behaviour change" in workspace
+    assert "A connection is not proof of a behaviour change" in workspace
     assert "Paste the complete function definition in both boxes" in workspace
     assert "pytest.mark.parametrize" in help_page
     assert "NOT TESTED" in help_page
