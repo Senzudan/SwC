@@ -97,6 +97,8 @@ async function setCode(page, { old, newCode, name }) {
 }
 
 async function runCase(page, { old, newCode, name = 'f', guess = 'different' }) {
+  const pasteVisible = await page.$eval('#view-compare', (element) => !element.hidden);
+  if (!pasteVisible) await page.click('#tab-compare');
   await setCode(page, { old, newCode, name });
   await page.evaluate((guess) => {
     const radio = document.querySelector(`input[name="guess"][value="${guess}"]`);
@@ -236,7 +238,7 @@ try {
     }, { timeout: 40000 });
     const verdict = await page.evaluate(() => document.querySelector('#result .chip').textContent.trim());
     check(`example ${key}`, verdict === expected, `${verdict} (expected ${expected})`);
-    const flags = await page.$eval('#result .observed-flags', (element) => element.innerText);
+    const flags = await page.$eval('#result .observed-flags', (element) => element.textContent);
     const expectedFlag = {
       dictGet: 'Exception removed', noneFalsy: 'Output changed', sort: 'Mutation changed',
     }[key];
@@ -287,6 +289,13 @@ try {
     columns: getComputedStyle(document.querySelector('.code-grid')).gridTemplateColumns,
   }));
   check('narrow phone layout has no horizontal overflow', phone.scroll <= phone.width && !phone.columns.includes(' '), JSON.stringify(phone));
+  await page.setViewport({ width: 320, height: 740, isMobile: true, hasTouch: true });
+  const narrowPhone = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    scroll: document.documentElement.scrollWidth,
+  }));
+  check('320px phone layout has no horizontal overflow',
+    narrowPhone.scroll <= narrowPhone.width, JSON.stringify(narrowPhone));
 
   // 12. Nothing was fetched from another origin, at any point.
   check('page made no cross-origin request', external.length === 0, external.slice(0, 5).join(' | ') || 'none');
@@ -295,10 +304,10 @@ try {
   check('page reports no unexpected CSP violations', violations.length === 0,
     JSON.stringify(violations).slice(0, 240) || 'none');
 
-  // Challenge mode runs all eight curated cases before presenting its score.
+  // The challenge is the primary view. Resume it and answer all eight cards one at a time.
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
   await page.setViewport({ width: 1280, height: 900 });
-  await page.click('#challenge-action');
+  await page.click('#tab-challenge');
   const challengeVerdicts = {
     noneFalsy: 'DIFFERENT', dictGet: 'DIFFERENT', division: 'DIFFERENT', slice: 'DIFFERENT',
     sort: 'DIFFERENT', setOrder: 'DIFFERENT', copySame: 'NO DIFFERENCE FOUND', sameExcept: 'NO DIFFERENCE FOUND',
@@ -308,12 +317,7 @@ try {
     const key = await page.$eval('#example', (element) => element.value);
     const verdictExpected = challengeVerdicts[key];
     const guess = verdictExpected === 'DIFFERENT' ? 'different' : 'same behaviour';
-    await page.evaluate((guess) => {
-      const radio = document.querySelector(`input[name="guess"][value="${guess}"]`);
-      radio.checked = true;
-      radio.dispatchEvent(new Event('change', { bubbles: true }));
-      document.getElementById('run').click();
-    }, guess);
+    await page.click(guess === 'different' ? '#guess-different' : '#guess-same');
     await page.waitForFunction(() => {
       const result = document.querySelector('#result');
       return result && !result.hidden && result.querySelector('.plain-explanation');

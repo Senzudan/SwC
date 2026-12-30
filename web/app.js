@@ -282,6 +282,9 @@
     lockedGuess = null;
     lockedFingerprint = null;
     runButton.disabled = false;
+    guessSameButton.disabled = false;
+    guessDifferentButton.disabled = false;
+    challengeAction.hidden = true;
     clearResult();
     notice.textContent = message || '';
   }
@@ -767,9 +770,9 @@
   function metaRow(result) {
     const meta = el('div', 'meta');
     const items = [];
-    if (result.inputs_tried !== undefined) items.push(`${result.inputs_tried} inputs checked`);
     if (result.seed !== undefined) items.push(`seed ${result.seed}`);
     if (result.evaluations !== undefined) items.push(`${result.evaluations} evaluations`);
+    if (result.inputs_tried !== undefined) items.push(`${result.inputs_tried} inputs checked`);
     if (result.wall_ms !== undefined) items.push(`${(result.wall_ms / 1000).toFixed(1)} s elapsed`);
     const runtime = result.sandbox && result.sandbox.runtime;
     if (runtime) items.push(`Python ${runtime.python} (Pyodide, WASM)`);
@@ -780,15 +783,8 @@
         : `network blocked (${probe.checked} probes)`);
     }
     for (const item of items) meta.append(el('span', null, item));
-    if (result.seed !== undefined) items.unshift(`seed ${result.seed}`);
-    if (result.evaluations !== undefined) items.push(`${result.evaluations} evaluations`);
     if (probe && probe.leaked && probe.leaked.length) {
       meta.append(el('span', 'meta-alarm', 'sandbox network lockdown reported a leak — treat this result as untrusted'));
-    }
-    for (const item of items) {
-      if (item && !Array.from(meta.children).some((child) => child.textContent === item)) {
-        /* The items above are source metadata, not verdicts or guarantees. */
-      }
     }
     return meta;
   }
