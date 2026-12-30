@@ -160,6 +160,23 @@ try {
     && await page.$eval('#guess-different', (element) => element.textContent.trim() === 'Different'));
   check('challenge progress starts at one of eight',
     await page.$eval('#challenge-progress', (element) => Number(element.max) === 8 && Number(element.value) === 1));
+  await page.focus('#tab-challenge');
+  await page.keyboard.press('ArrowRight');
+  check('ArrowRight moves focus and selection to Paste your own',
+    await page.$eval('#tab-compare', (element) => element.getAttribute('aria-selected') === 'true'
+      && element.tabIndex === 0 && document.activeElement === element));
+  await page.keyboard.press('ArrowRight');
+  check('ArrowRight moves from Paste your own to Whole project',
+    await page.$eval('#tab-impact', (element) => element.getAttribute('aria-selected') === 'true'
+      && element.tabIndex === 0 && document.activeElement === element));
+  await page.keyboard.press('End');
+  check('End keeps focus on the final tab',
+    await page.$eval('#tab-impact', (element) => element.getAttribute('aria-selected') === 'true'
+      && document.activeElement === element));
+  await page.keyboard.press('Home');
+  check('Home returns to Challenge',
+    await page.$eval('#tab-challenge', (element) => element.getAttribute('aria-selected') === 'true'
+      && element.tabIndex === 0 && document.activeElement === element));
   await page.click('#guess-different');
   await page.waitForFunction(() => {
     const chip = document.querySelector('#result .chip');
@@ -273,7 +290,11 @@ try {
   });
   check('syntax error is reported as NOT TESTED', syntax.verdict === 'NOT TESTED' && /syntax/i.test(syntax.text));
 
-  // 9. Whole project tab loads the prepared project bundle.
+  // 9. Whole project details remain readable at mobile widths.
+  // Set mobile emulation before the first project run; Chromium can reload
+  // when the isMobile flag changes.
+  await page.setViewport({ width: 375, height: 812, isMobile: true, hasTouch: true });
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.click('#tab-impact');
   await page.waitForFunction(() => document.querySelectorAll('#impact-example option').length > 0, { timeout: 10000 });
   check('Whole project tab opens with prepared examples', await page.$eval('#view-impact', (element) => !element.hidden));
@@ -281,10 +302,47 @@ try {
   await page.click('#impact-run');
   await page.waitForFunction(() => {
     const result = document.querySelector('#impact-result');
-    return result && !result.hidden && /OBSERVED|NOT TESTED/.test(result.innerText);
+    return result && !result.hidden && result.textContent.trim().length > 0;
   }, { timeout: 40000 });
   check('Whole project tab runs and renders its result',
-    await page.$eval('#impact-result', (element) => !element.hidden && element.innerText.length > 0));
+    await page.$eval('#impact-result', (element) => !element.hidden && element.textContent.trim().length > 0));
+  const impactDetails = await page.$('#impact-result details.result-details > summary');
+  check('Whole project result exposes expandable file details', Boolean(impactDetails));
+  if (impactDetails) await impactDetails.click();
+  await page.waitForFunction(() => document.querySelectorAll('#impact-result .file-summary-table tbody tr').length > 0,
+    { timeout: 5000 });
+  const impactPhone = await page.evaluate(() => {
+    const row = document.querySelector('#impact-result .file-summary-table tbody tr');
+    return {
+      width: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+      rows: document.querySelectorAll('#impact-result .file-summary-table tbody tr').length,
+      labeledCells: Array.from(document.querySelectorAll('#impact-result .file-summary-table td'))
+        .every((cell) => Boolean(cell.dataset.label)),
+      display: row ? getComputedStyle(row).display : 'missing',
+    };
+  });
+  check('Whole project details remain readable at 375px',
+    impactPhone.scroll <= impactPhone.width && impactPhone.rows > 0
+      && impactPhone.labeledCells && impactPhone.display === 'block',
+    JSON.stringify(impactPhone));
+  await page.setViewport({ width: 320, height: 740, isMobile: true, hasTouch: true });
+  const narrowImpactPhone = await page.evaluate(() => {
+    const summary = document.querySelector('#impact-result .file-summary-table');
+    return {
+      width: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+      summaryWidth: summary ? summary.getBoundingClientRect().width : 0,
+    };
+  });
+  check('Whole project details do not overflow at 320px',
+    narrowImpactPhone.scroll <= narrowImpactPhone.width
+      && narrowImpactPhone.summaryWidth > 0
+      && narrowImpactPhone.summaryWidth <= narrowImpactPhone.width,
+    JSON.stringify(narrowImpactPhone));
+
+  await page.setViewport({ width: 1280, height: 900, isMobile: false, hasTouch: false });
+  await page.reload({ waitUntil: 'domcontentloaded' });
 
   // 10. Light and dark system themes apply readable page surfaces.
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);

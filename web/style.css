@@ -39,6 +39,18 @@ button:disabled { cursor: not-allowed; opacity: .5; }
   min-height: 72px;
   border-bottom: 1px solid var(--line);
 }
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-mark {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  color: var(--ink);
+}
 .wordmark {
   color: var(--ink);
   font-size: 19px;
@@ -479,7 +491,44 @@ footer {
   .editor-card .code-pane + .code-pane { margin-top: 10px; }
   .guess-field-wide { flex-direction: column; }
   .project-card .button-primary { width: 100%; }
-  table.inputs { display: block; overflow-x: auto; }
+  table.inputs { display: block; max-width: 100%; overflow-x: auto; }
+  .file-summary-table { display: table; width: 100%; overflow: visible; }
+  .file-summary-table thead {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+  .file-summary-table tbody { display: block; width: 100%; }
+  .file-summary-table tr {
+    display: block;
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+  }
+  .file-summary-table td {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .file-summary-table td:last-child { border-bottom: 0; }
+  .file-summary-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 650;
+  }
+  .file-summary-table td:first-child { font-weight: 650; }
   footer { flex-direction: column; }
 }
 @media (prefers-color-scheme: dark) {
