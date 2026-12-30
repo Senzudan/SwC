@@ -53,11 +53,15 @@ jobs:
           node --check tools/ui_smoke.mjs
           node --check tools/impact_smoke.mjs
           node --check tools/verify_browser.mjs
+          node --check tools/verify_evidence_parity.mjs
 
       - name: Run DOM smoke tests
         run: |
           npm run verify:ui
           npm run verify:impact
+
+      - name: Verify evidence adapter parity on CPython and Pyodide
+        run: npm run verify:evidence
 
       - name: Verify real browser behavior and CSP
         shell: bash

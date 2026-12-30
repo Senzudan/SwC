@@ -12,7 +12,8 @@
     "verify:guard": "node tools/pyodide_probe.mjs",
     "verify:impact": "node tools/impact_smoke.mjs",
     "verify:browser": "node tools/verify_browser.mjs",
-    "verify:ui": "node tools/ui_smoke.mjs"
+    "verify:ui": "node tools/ui_smoke.mjs",
+    "verify:evidence": "node tools/verify_evidence_parity.mjs"
   },
   "dependencies": {
     "pyodide": "0.27.8"
