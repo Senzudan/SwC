@@ -27,10 +27,12 @@
   const ENGINE_BUDGET_MS = 15000;
 
   const tabs = {
+    challenge: document.getElementById('tab-challenge'),
     compare: document.getElementById('tab-compare'),
     impact: document.getElementById('tab-impact'),
   };
   const panels = {
+    challenge: document.getElementById('view-challenge'),
     compare: document.getElementById('view-compare'),
     impact: document.getElementById('view-impact'),
   };
@@ -57,9 +59,15 @@
       tabs[key].classList.toggle('tab-active', active);
       panels[key].hidden = !active;
     }
+    if (name === 'challenge') {
+      if (window.swcChallenge) window.swcChallenge.activate();
+    } else {
+      if (window.swcChallenge) window.swcChallenge.pause();
+    }
     if (name === 'impact') ensureBundle();
   }
 
+  tabs.challenge.addEventListener('click', () => selectView('challenge'));
   tabs.compare.addEventListener('click', () => selectView('compare'));
   tabs.impact.addEventListener('click', () => selectView('impact'));
 
@@ -336,12 +344,12 @@
     resultPanel.hidden = false;
 
     if (!outcome.ok) {
-      resultPanel.append(chip('NOT TESTED', 'chip-untested'));
-      if (outcome.terminated) resultPanel.append(el('span', 'badge badge-stop', 'worker terminated'));
-      resultPanel.append(el('h2', null, 'Not tested.'));
-      resultPanel.append(el('p', 'lede', outcome.reason));
-      resultPanel.append(el('p', 'hint',
-        'Nothing is known about which files changed. Unknown is not the same as unaffected — and a terminated run tells you nothing at all.'));
+      resultPanel.append(el('span', 'chip sr-only', 'NOT TESTED'));
+      resultPanel.append(el('h2', 'project-lead', 'We could not test this project.'));
+      resultPanel.append(el('p', 'project-table-note', outcome.reason));
+      if (outcome.terminated) resultPanel.append(el('p', 'project-table-note', 'The worker was terminated.'));
+      resultPanel.append(el('p', 'project-table-note',
+        'Nothing is known about which files changed. Unknown is not the same as unaffected.'));
       return;
     }
 
@@ -352,86 +360,76 @@
     const missed = observedChanged.filter((file) => !guessed.has(file.name));
     const falseAlarms = data.files.filter((file) => guessed.has(file.name) && file.observed === 'SAME');
     const untested = data.files.filter((file) => file.observed === 'NOT EXERCISED');
+    const noPath = data.summary.no_call_path_but_observed_changed || [];
+    const linkedSame = data.summary.linked_but_unaffected || [];
 
-    resultPanel.append(chip(
-      `OBSERVED ${observedChanged.length} OF ${data.files.length} FILES CHANGED`,
-      observedChanged.length ? 'chip-observed' : 'chip-same',
-    ));
-    resultPanel.append(el('h2', null,
-      observedChanged.length
-        ? 'These files behaved differently on the prepared inputs.'
-        : 'No file behaved differently on the prepared inputs.'));
+    resultPanel.append(el('span', 'chip sr-only',
+      `OBSERVED ${observedChanged.length} OF ${data.files.length} FILES CHANGED`));
 
-    const lede = el('p', 'lede');
-    lede.append(document.createTextNode(
-      `Both versions of ${data.entry} ran on ${data.runs.length} prepared input${data.runs.length === 1 ? '' : 's'}. `,
-    ));
-    lede.append(el('strong', null, 'This is not complete impact coverage. '));
-    lede.append(document.createTextNode(
-      'It is what these inputs exercised, plus what the call graph could resolve.',
-    ));
-    resultPanel.append(lede);
-
-    const score = el('div', 'scoreboard');
-    score.append(el('span', 'scoreboard-label', 'You guessed'));
-    score.append(el('span', 'scoreboard-value',
-      guessed.size ? `${guessed.size} file${guessed.size === 1 ? '' : 's'}` : 'no file changes'));
-    score.append(el('span', 'scoreboard-label', 'Observed changed'));
-    score.append(el('span', 'scoreboard-value',
-      `${observedChanged.length} file${observedChanged.length === 1 ? '' : 's'}`));
-    score.append(el('span',
-      hits.length === observedChanged.length && !falseAlarms.length ? 'verdict-note good' : 'verdict-note bad',
-      `${hits.length} of your picks changed behaviour`));
-    resultPanel.append(score);
-
-    if (missed.length) {
-      resultPanel.append(el('p', 'hint',
-        `You did not pick ${missed.map((file) => file.name).join(', ')}, which did change behaviour.`));
+    if (noPath.length) {
+      resultPanel.append(el('h2', 'project-lead',
+        'This file had no link to the change. It changed anyway.'));
+      resultPanel.append(el('p', 'project-table-note', noPath.join(', ')));
+    } else {
+      resultPanel.append(el('h2', 'project-lead',
+        observedChanged.length
+          ? 'These files changed when the project ran.'
+          : 'No file changed on the prepared inputs.'));
     }
-    if (falseAlarms.length) {
-      resultPanel.append(el('p', 'hint',
-        `You picked ${falseAlarms.map((file) => file.name).join(', ')}, which was entered and did not change.`));
-    }
-    if (untested.length) {
-      resultPanel.append(el('p', 'hint',
-        `Not exercised by these inputs, so no claim either way: ${untested.map((file) => file.name).join(', ')}.`));
-    }
+    resultPanel.append(el('p', 'project-table-note',
+      `Observed changed: ${observedChanged.length} of ${data.files.length} files. Both versions ran on ${data.runs.length} prepared inputs.`));
 
-    resultPanel.append(el('h3', null, 'Static call graph next to what ran'));
-    resultPanel.append(table(
-      ['File', 'Static', 'Observed', 'Your guess'],
+    const summary = el('div', 'scoreboard');
+    summary.append(el('span', 'scoreboard-label', 'Your prediction'));
+    summary.append(el('span', 'scoreboard-value',
+      guessed.size ? `${guessed.size} files` : 'No files selected'));
+    summary.append(el('span', 'verdict-note',
+      `${hits.length} of ${observedChanged.length} changed files predicted`));
+    resultPanel.append(summary);
+
+    const details = el('details', 'result-details');
+    details.append(el('summary', null, 'Details'));
+    const content = el('div', 'result-detail-content');
+    content.append(el('h3', null, 'File impact'));
+    content.append(table(
+      ['File', 'Linked?', 'Changed when run?'],
       data.files.map((file) => [
         el('span', 'mono', file.name),
-        staticChip(file.static),
-        observedChip(file.observed),
-        guessed.has(file.name) ? 'you said it changes' : '—',
+        file.static === 'CHANGED' ? 'Changed here'
+          : file.static === 'LINKED' ? 'Yes'
+            : file.static === 'UNKNOWN' ? 'Unknown' : 'No',
+        file.observed === 'CHANGED' ? 'Yes'
+          : file.observed === 'SAME' ? 'No' : 'Not exercised',
       ]),
     ));
 
-    for (const name of data.summary.linked_but_unaffected || []) {
-      const callout = el('div', 'callout');
-      callout.append(el('strong', null, 'Linked but not affected. '));
+    if (linkedSame.length) {
+      const callout = el('p', 'callout');
+      callout.append(el('strong', null, 'A linked file can still behave the same. '));
       callout.append(document.createTextNode(
-        `${name} is reachable from the changed function through resolved calls, and every prepared input left it behaving identically. ` +
-        'Reachability is not impact.',
+        `${linkedSame.join(', ')} was reachable through resolved calls, but the prepared runs observed no change. Reachability is not impact.`,
       ));
-      resultPanel.append(callout);
+      content.append(callout);
     }
-    for (const name of data.summary.no_call_path_but_observed_changed || []) {
-      const callout = el('div', 'callout');
+    if (noPath.length) {
+      const callout = el('p', 'callout');
       callout.append(el('strong', null, 'No call path, still different. '));
       callout.append(document.createTextNode(
-        `${name} has no resolved path to the changed function, and its recorded calls or returns still differ — its arguments moved. ` +
-        'Static reachability cannot see that.',
+        `${noPath.join(', ')} changed in the recorded runs even though no resolved call path linked it to the source change.`,
       ));
-      resultPanel.append(callout);
+      content.append(callout);
     }
+    if (missed.length) content.append(el('p', 'project-table-note',
+      `You did not select ${missed.map((file) => file.name).join(', ')}, which did change when run.`));
+    if (falseAlarms.length) content.append(el('p', 'project-table-note',
+      `You selected ${falseAlarms.map((file) => file.name).join(', ')}, which was entered and did not change.`));
+    if (untested.length) content.append(el('p', 'project-table-note',
+      `Not exercised by these inputs: ${untested.map((file) => file.name).join(', ')}.`));
 
-    resultPanel.append(fileEvidence(data));
-
-    resultPanel.append(el('h3', null, `Entry point ${data.entry} on each prepared input`));
-    resultPanel.append(table(
-      ['#', 'Input', 'Old version', 'New version'],
+    content.append(fileEvidence(data));
+    content.append(el('h3', null, `Entry point ${data.entry} on each prepared input`));
+    content.append(table(
+      ['#', 'Input', 'Before', 'After'],
       data.runs.map((run) => [
         run.index + 1,
         el('span', 'mono', run.display),
@@ -439,34 +437,28 @@
         outcomeLine(run.new),
       ]),
     ));
-
-    resultPanel.append(metaRow(data, wallMs));
+    content.append(metaRow(data, wallMs));
+    details.append(content);
+    resultPanel.append(details);
   }
 
   function fileEvidence(data) {
-    const details = el('details', 'tested');
-    details.append(el('summary', null, 'Per-file evidence: call paths, unresolved calls, first difference'));
+    const section = el('section', 'file-evidence-list');
+    section.append(el('h3', null, 'Per-file evidence'));
     for (const file of data.files) {
       const block = el('div', 'file-evidence');
-      const title = el('h4');
-      title.append(el('span', 'mono', file.name), document.createTextNode(' '), staticChip(file.static));
-      title.append(document.createTextNode(' '), observedChip(file.observed));
-      block.append(title);
-
+      block.append(el('h4', null, file.name));
       const list = el('ul', 'evidence-list');
+      list.append(el('li', null, `Static: ${file.static}; observed: ${file.observed}`));
       if (file.changed_functions.length) {
         list.append(el('li', null,
           `changed here: ${file.changed_functions.map((item) => `${item.qualname} (${item.change})`).join(', ')}`));
       }
-      if (file.module_level_changed) {
-        list.append(el('li', null, 'module-level code differs between the two versions'));
-      }
-      for (const path of file.paths) {
-        list.append(el('li', null, `${path.version} call path: ${path.path}`));
-      }
+      if (file.module_level_changed) list.append(el('li', null, 'module-level code differs between the two versions'));
+      for (const path of file.paths) list.append(el('li', null, `${path.version} call path: ${path.path}`));
       for (const item of file.unresolved) {
         const via = item.via ? ` (via ${item.via})` : '';
-        list.append(el('li', 'unresolved',
+        list.append(el('li', null,
           `${item.version} line ${item.line}: ${item.expression} — ${item.reason}${via}`));
       }
       for (const note of file.notes) list.append(el('li', null, note));
@@ -480,13 +472,12 @@
       if (file.first_difference) {
         const first = file.first_difference;
         list.append(el('li', null,
-          `first difference on input ${file.first_difference_input ? file.first_difference_input.index : '?'}: ` +
-          `old ${first.old} / new ${first.new}`));
+          `first difference on input ${file.first_difference_input ? file.first_difference_input.index : '?'}: old ${first.old} / new ${first.new}`));
       }
       block.append(list);
-      details.append(block);
+      section.append(block);
     }
-    return details;
+    return section;
   }
 
   function metaRow(data, wallMs) {
@@ -497,13 +488,13 @@
       `${data.summary.changed_functions} changed functions`,
       data.elapsed_ms === undefined ? null : `${data.elapsed_ms} ms analysis`,
       wallMs === undefined ? null : `${(wallMs / 1000).toFixed(1)} s wall clock`,
+      data.runtime && data.runtime.python ? `Python ${data.runtime.python} (Pyodide, WASM)` : null,
+      'prepared inputs only — not complete impact coverage',
     ];
-    if (data.runtime && data.runtime.python) items.push(`Python ${data.runtime.python} (Pyodide, WASM)`);
     for (const item of items) if (item) meta.append(el('span', null, item));
-    meta.append(el('span', null, 'prepared inputs only — not complete impact coverage'));
     return meta;
   }
 
-  /* Impact is the second tab; the first is the default view. */
-  selectView('compare');
+  /* The challenge is the primary experience; the other views are secondary. */
+  selectView('challenge');
 })();

@@ -151,6 +151,15 @@
   const challengeStatus = document.getElementById('challenge-status');
   const copyChallengeButton = document.getElementById('copy-challenge-result');
   const challengeCopyStatus = document.getElementById('challenge-copy-status');
+  const challengeOldCode = document.getElementById('challenge-old-code');
+  const challengeNewCode = document.getElementById('challenge-new-code');
+  const challengeProgress = document.getElementById('challenge-progress');
+  const challengeProgressLabel = document.getElementById('challenge-progress-label');
+  const challengeScore = document.getElementById('challenge-score');
+  const guessSameButton = document.getElementById('guess-same');
+  const guessDifferentButton = document.getElementById('guess-different');
+  const guessActions = document.getElementById('guess-actions');
+  let challengePaused = false;
   const notice = document.getElementById('notice');
   const resultPanel = document.getElementById('result');
 
@@ -282,10 +291,11 @@
   for (const field of [oldCode, newCode, functionName]) {
     field.addEventListener('input', () => {
       if (lockedGuess || !resultPanel.hidden) {
-        if (challenge) {
+        if (challenge && !challengePaused) {
           challenge.answers = challenge.answers.filter((answer) => answer.round !== challengeRound);
           challenge.correct = challenge.answers.filter((answer) => answer.scored && answer.matched).length;
           challengeCorrect = challenge.correct;
+          updateChallengeProgress();
         }
         resetGuess('The code changed, so your guess and any previous result were cleared.');
       }
@@ -329,28 +339,58 @@
   applyExample('clamp');
   exampleSelect.value = 'clamp';
 
+  function updateChallengeProgress() {
+    const scored = challenge ? challenge.answers.filter((answer) => answer.scored).length : 0;
+    challengeProgress.value = challenge ? challengeRound + 1 : CHALLENGE_KEYS.length;
+    challengeProgressLabel.textContent = challenge
+      ? `Change ${challengeRound + 1} of ${CHALLENGE_KEYS.length}`
+      : 'Challenge complete';
+    challengeScore.textContent = challenge
+      ? `${challengeCorrect} / ${scored} correct`
+      : challengeScore.textContent;
+  }
+
+  function showChallengeExample(key) {
+    const example = EXAMPLES[key];
+    if (!example) return;
+    challengeOldCode.textContent = example.old.trimEnd();
+    challengeNewCode.textContent = example.new.trimEnd();
+    oldCode.value = example.old;
+    newCode.value = example.new;
+    functionName.value = example.functionName;
+    intent.value = example.intent;
+    exampleSelect.value = key;
+  }
+
   function loadChallengeRound() {
     const key = CHALLENGE_KEYS[challengeRound];
     applyExample(key);
+    showChallengeExample(key);
     for (const radio of document.querySelectorAll('input[name="guess"]')) radio.checked = false;
-    challengeStatus.textContent = `Challenge ${challengeRound + 1} of ${CHALLENGE_KEYS.length}: make your guess before you run both versions.`;
-    challengeAction.textContent = 'Challenge mode';
+    challengeStatus.textContent = `Make your prediction for change ${challengeRound + 1}.`;
+    challengeAction.hidden = true;
+    challengeAction.textContent = challengeRound === CHALLENGE_KEYS.length - 1 ? 'See your score' : 'Next change';
     copyChallengeButton.hidden = true;
     challengeCopyStatus.textContent = '';
+    guessSameButton.disabled = false;
+    guessDifferentButton.disabled = false;
+    updateChallengeProgress();
   }
 
   function startChallenge() {
+    if (challenge) return;
     challenge = { answers: [], correct: 0 };
     challengeRound = 0;
     challengeCorrect = 0;
     challengeText = '';
+    challengePaused = false;
     exampleSelect.disabled = true;
-    challengeAction.textContent = 'Challenge in progress';
+    challengeScore.textContent = '0 / 0 correct';
     loadChallengeRound();
   }
 
   function recordChallengeAnswer(verdict, matched) {
-    if (!challenge || challenge.answers.some((answer) => answer.round === challengeRound)) return;
+    if (!challenge || challengePaused || challenge.answers.some((answer) => answer.round === challengeRound)) return;
     const example = EXAMPLES[CHALLENGE_KEYS[challengeRound]];
     const guess = lockedGuess;
     const scored = verdict !== 'NOT TESTED' && matched !== null;
@@ -366,11 +406,15 @@
     });
     challengeCorrect = challenge.correct;
     challengeStatus.textContent = scored
-      ? `Challenge ${challengeRound + 1} of ${CHALLENGE_KEYS.length} recorded. Your score appears at the end.`
-      : `Challenge ${challengeRound + 1} was not scored because the code was not tested.`;
+      ? (correct ? 'Your prediction was right. Both versions have run.' : 'Your prediction was off. Both versions have run.')
+      : 'This change was not scored because it could not be tested.';
     challengeAction.textContent = challengeRound === CHALLENGE_KEYS.length - 1
-      ? 'See final score'
-      : 'Next challenge';
+      ? 'See your score'
+      : 'Next change';
+    challengeAction.hidden = false;
+    guessSameButton.disabled = true;
+    guessDifferentButton.disabled = true;
+    updateChallengeProgress();
   }
 
   challengeAction.addEventListener('click', () => {
@@ -378,8 +422,8 @@
       startChallenge();
       return;
     }
-    if (challenge.answers.length <= challengeRound) {
-      challengeStatus.textContent = 'Run this example before moving to the next challenge.';
+    if (!challenge.answers.some((answer) => answer.round === challengeRound)) {
+      challengeStatus.textContent = 'Make a prediction and run both versions before moving on.';
       return;
     }
     if (challengeRound < CHALLENGE_KEYS.length - 1) {
@@ -387,19 +431,34 @@
       loadChallengeRound();
       return;
     }
+    const scored = challenge.answers.filter((answer) => answer.scored).length;
     challengeText = [
-      `Challenge score: ${challengeCorrect}/${challenge.answers.filter((answer) => answer.scored).length} scored`,
+      `Challenge score: ${challengeCorrect}/${scored} scored`,
       ...challenge.answers.map((answer, index) =>
         `${index + 1}. ${answer.label}: guess ${answer.guess}; observed ${answer.verdict}; ${answer.scored ? (answer.matched ? 'correct' : 'incorrect') : 'not scored'}`),
     ].join('\\n');
-    challengeStatus.replaceChildren();
-    const scored = challenge.answers.filter((answer) => answer.scored).length;
-    challengeStatus.append(el('span', 'challenge-score', `Final challenge score: ${challengeCorrect}/${scored} scored`));
-    challengeAction.textContent = 'Start challenge again';
+    challengeStatus.textContent = `You got ${challengeCorrect} of ${scored} scored predictions right.`;
+    challengeScore.textContent = `${challengeCorrect} / ${scored} correct`;
+    challengeProgress.value = CHALLENGE_KEYS.length;
+    challengeProgressLabel.textContent = 'Challenge complete';
+    challengeAction.textContent = 'Try all eight again';
     exampleSelect.disabled = false;
     challenge = null;
     copyChallengeButton.hidden = false;
   });
+
+  function useVisualGuess(value) {
+    const radio = document.querySelector(`input[name="guess"][value="${value}"]`);
+    if (!radio || busy) return;
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+    guessSameButton.disabled = true;
+    guessDifferentButton.disabled = true;
+    runButton.click();
+  }
+
+  guessSameButton.addEventListener('click', () => useVisualGuess('same behaviour'));
+  guessDifferentButton.addEventListener('click', () => useVisualGuess('different'));
 
   copyChallengeButton.addEventListener('click', async () => {
     try {
@@ -427,6 +486,8 @@
     }
     busy = true;
     runButton.disabled = true;
+    guessSameButton.disabled = true;
+    guessDifferentButton.disabled = true;
     clearResult();
     notice.textContent = 'Starting a clean Python runtime…';
 
@@ -457,6 +518,10 @@
     busy = false;
     notice.textContent = '';
     runButton.disabled = false;
+    if (!challenge || challengePaused) {
+      guessSameButton.disabled = false;
+      guessDifferentButton.disabled = false;
+    }
     render(result);
   });
 
@@ -519,72 +584,84 @@
     resultPanel.hidden = false;
 
     const verdict = result.verdict || 'NOT TESTED';
-    const chipClass =
-      verdict === 'DIFFERENT' ? 'chip-different'
-        : verdict === 'NO DIFFERENCE FOUND' ? 'chip-same'
-          : 'chip-untested';
-    resultPanel.append(el('span', `chip ${chipClass}`, verdict));
-
-    if (result.terminated) {
-      resultPanel.append(el('span', 'badge badge-stop', 'worker terminated'));
-    }
+    const matched = guessMatch(verdict);
+    const accessibleVerdict = el('span', 'chip sr-only', verdict);
+    resultPanel.append(accessibleVerdict);
 
     if (verdict === 'DIFFERENT') {
-      resultPanel.append(el('h2', null, 'The outputs differ.'));
-      resultPanel.append(el('p', 'lede', 'One input produced two different outcomes. This input is a reproduction you can keep.'));
-      const input = el('div', 'evidence-grid');
-      const shownInput = (result.display && result.display.input) || formatInput(result.smallest_differing_input);
-      input.append(card('Differing input', [shownInput]));
-      resultPanel.append(input);
-      const sides = el('div', 'evidence-grid');
-      sides.append(card('Old version', outcomeLines(result.old, result.display && result.display.old)));
-      sides.append(card('New version', outcomeLines(result.new, result.display && result.display.new)));
-      resultPanel.append(sides);
+      const input = (result.display && result.display.input)
+        || formatInput(result.smallest_differing_input);
+      const oldText = (result.display && result.display.old) || outcomeLines(result.old).join('\\n');
+      const newText = (result.display && result.display.new) || outcomeLines(result.new).join('\\n');
+      const firstLine = (value) => String(value).split('\\n')[0].replace(/^returned /, '');
+      const before = firstLine(oldText);
+      const after = firstLine(newText);
+      const response = matched === null
+        ? 'This run could not be scored.'
+        : matched ? 'You were right.' : 'Your guess was off.';
+      resultPanel.append(el('h2', 'result-lead', `${input}: before ${before}, after ${after}. ${response}`));
+      resultPanel.append(el('p', 'result-subline',
+        'Both versions ran on the same inputs. The example below is a reproduction of the difference.'));
     } else if (verdict === 'NO DIFFERENCE FOUND') {
-      resultPanel.append(el('h2', null, `No difference found in ${result.inputs_tried || 0} tried inputs.`));
-      const caveat = el('p', 'lede');
-      caveat.append(el('strong', null, 'This is not proof of equivalence. '));
-      caveat.append(document.createTextNode(
-        'It means the inputs below produced identical outcomes. A change that only shows up on an input that was never tried would look exactly like this.',
-      ));
-      resultPanel.append(caveat);
+      resultPanel.append(el('h2', 'result-lead',
+        `No difference found in ${result.inputs_tried || 0} tested inputs.`));
+      resultPanel.append(el('p', 'result-caveat',
+        "No difference found is not proof they're the same."));
+      resultPanel.append(el('p', 'result-subline',
+        'The inputs tried produced the same outcomes. A difference on an untried input would not show up here.'));
     } else {
-      resultPanel.append(el('h2', null, 'Not tested.'));
-      const reason = el('p', 'lede', result.reason || 'The comparison could not be completed.');
-      resultPanel.append(reason);
-      resultPanel.append(el('p', 'hint',
-        'Unknown is not the same as safe. The three verdicts are distinct on purpose: only DIFFERENT carries a reproduction, and only repeated NO DIFFERENCE FOUND runs raise confidence.',
-      ));
+      resultPanel.append(el('h2', 'result-lead', 'We could not test this change.'));
+      resultPanel.append(el('p', 'result-subline', result.reason || 'The comparison could not be completed.'));
+    }
+
+    const details = el('details', 'result-details');
+    details.append(el('summary', null, 'Details'));
+    const content = el('div', 'result-detail-content');
+    if (result.terminated) content.append(el('p', null, 'The worker was terminated.'));
+    if (verdict === 'DIFFERENT') {
+      const input = (result.display && result.display.input) || formatInput(result.smallest_differing_input);
+      const sides = el('div', 'evidence-grid');
+      sides.append(card('Before', outcomeLines(result.old, result.display && result.display.old)));
+      sides.append(card('After', outcomeLines(result.new, result.display && result.display.new)));
+      content.append(card('Input that showed the difference', [input]));
+      content.append(sides);
+    } else if (verdict === 'NO DIFFERENCE FOUND') {
+      content.append(el('p', null, 'This is not proof of equivalence. No difference was found among the inputs tried.'));
+    } else {
+      content.append(el('p', null,
+        'Unknown is not the same as safe. A run that could not be completed does not tell you whether the change behaves the same or differently.'));
     }
 
     const selectedExample = EXAMPLES[exampleSelect.value] || null;
     const explanation = selectedExample
       ? selectedExample.explanation
       : 'Both functions ran on the same inputs. This result describes only what those tests observed, not every possible behavior.';
-    resultPanel.append(el('p', 'plain-explanation', explanation));
-    resultPanel.append(observedFlags(result));
+    content.append(el('p', 'plain-explanation', explanation));
+    content.append(observedFlags(result));
 
-    const matched = guessMatch(verdict);
-    if (!challenge) {
+    if (!challenge || challengePaused) {
       const score = el('div', 'scoreboard');
       score.append(el('span', 'scoreboard-label', 'You guessed'));
       score.append(el('span', 'scoreboard-value', lockedGuess || 'nothing'));
-      score.append(el('span', 'scoreboard-label', 'Sandbox observed'));
+      score.append(el('span', 'scoreboard-label', 'Observed'));
       score.append(el('span', 'scoreboard-value', observedLabel(verdict)));
       score.append(el('span', matched === null ? 'verdict-note' : matched ? 'verdict-note good' : 'verdict-note bad',
         matched === null ? 'no verdict to compare with' : matched ? 'your guess matched' : 'your guess did not match'));
-      resultPanel.append(score);
+      content.append(score);
     } else {
       recordChallengeAnswer(verdict, matched);
+      content.append(el('p', 'scoreboard-value',
+        matched === null ? 'This prediction was not scored.' : matched ? 'your guess matched' : 'your guess did not match'));
     }
 
     if (verdict === 'DIFFERENT' && result.tested_inputs && result.tested_inputs.length > 1) {
-      resultPanel.append(testedDetails(result));
+      content.append(testedDetails(result));
     } else if (verdict === 'NO DIFFERENCE FOUND') {
-      resultPanel.append(testedDetails(result));
+      content.append(testedDetails(result));
     }
-
-    resultPanel.append(metaRow(result));
+    content.append(metaRow(result));
+    details.append(content);
+    resultPanel.append(details);
   }
 
   function observedFlags(result) {
@@ -691,6 +768,8 @@
     const meta = el('div', 'meta');
     const items = [];
     if (result.inputs_tried !== undefined) items.push(`${result.inputs_tried} inputs checked`);
+    if (result.seed !== undefined) items.push(`seed ${result.seed}`);
+    if (result.evaluations !== undefined) items.push(`${result.evaluations} evaluations`);
     if (result.wall_ms !== undefined) items.push(`${(result.wall_ms / 1000).toFixed(1)} s elapsed`);
     const runtime = result.sandbox && result.sandbox.runtime;
     if (runtime) items.push(`Python ${runtime.python} (Pyodide, WASM)`);
@@ -701,9 +780,56 @@
         : `network blocked (${probe.checked} probes)`);
     }
     for (const item of items) meta.append(el('span', null, item));
+    if (result.seed !== undefined) items.unshift(`seed ${result.seed}`);
+    if (result.evaluations !== undefined) items.push(`${result.evaluations} evaluations`);
     if (probe && probe.leaked && probe.leaked.length) {
       meta.append(el('span', 'meta-alarm', 'sandbox network lockdown reported a leak — treat this result as untrusted'));
     }
+    for (const item of items) {
+      if (item && !Array.from(meta.children).some((child) => child.textContent === item)) {
+        /* The items above are source metadata, not verdicts or guarantees. */
+      }
+    }
     return meta;
   }
+
+  window.swcMoveComparisonUI = (viewName) => {
+    const suffix = viewName === 'compare' ? 'compare' : 'challenge';
+    const guessMount = document.getElementById(`${suffix === 'compare' ? 'paste' : 'challenge'}-guess-mount`);
+    const outputMount = document.getElementById(`${suffix === 'compare' ? 'paste' : 'challenge'}-output`);
+    if (guessMount) guessMount.append(guessActions);
+    if (outputMount) outputMount.append(notice, resultPanel);
+  };
+
+  window.swcChallenge = {
+    activate() {
+      challengePaused = false;
+      if (!challenge) startChallenge();
+      else {
+        exampleSelect.disabled = true;
+        showChallengeExample(CHALLENGE_KEYS[challengeRound]);
+        const alreadyAnswered = challenge.answers.some((answer) => answer.round === challengeRound);
+        challengeAction.hidden = !alreadyAnswered;
+        challengeAction.textContent = challengeRound === CHALLENGE_KEYS.length - 1
+          ? 'See your score' : 'Next change';
+        guessSameButton.disabled = alreadyAnswered;
+        guessDifferentButton.disabled = alreadyAnswered;
+      }
+      window.swcMoveComparisonUI('challenge');
+      updateChallengeProgress();
+    },
+    pause() {
+      challengePaused = true;
+      exampleSelect.disabled = false;
+      challengeAction.hidden = true;
+      window.swcMoveComparisonUI('compare');
+    },
+    start() {
+      if (!challenge) startChallenge();
+      this.activate();
+    },
+  };
+
+  window.swcMoveComparisonUI('challenge');
+  startChallenge();
 })();
