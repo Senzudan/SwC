@@ -155,3 +155,13 @@ def test_duplicate_paths_and_bad_labels_are_rejected():
     report["files"][0]["static"] = "SAFE"
     with pytest.raises(ValueError, match="unsupported static label"):
         build_evidence_document(report, context_for("cart_pricing"))
+
+
+
+def test_runtime_claim_ids_are_scoped_to_the_explicit_run_id():
+    report = report_for("cart_pricing")
+    first = build_evidence_document(report, context_for("cart_pricing"))
+    second = build_evidence_document(report, context_for("cart_pricing", run_id="a-distinct-test-run"))
+    first_record = find(first, "badge.py", "OBSERVED", "runtime_trace")
+    second_record = find(second, "badge.py", "OBSERVED", "runtime_trace")
+    assert first_record["claim_id"] != second_record["claim_id"]

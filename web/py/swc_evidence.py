@@ -233,6 +233,7 @@ def _static(file, case_id, provenance, analysis, limits):
 def _observed(file, case_id, provenance, analysis, execution, limits):
     path = _text(file.get("name"), "file.name")
     label = _text(file.get("observed"), f"{path}.observed")
+    run_key = (execution or {}).get("run_id", "unattributed")
     if label not in OBSERVED_LABELS:
         raise ValueError(f"{path}: unsupported observed label {label!r}")
     exercised = file.get("inputs_exercised") or []
@@ -248,7 +249,7 @@ def _observed(file, case_id, provenance, analysis, execution, limits):
             analysis={**analysis, "method": "runtime_trace"},
             evidence=[{"kind": "not_exercised", "detail": reason, "source_path": path}],
             limitations=limits + ["NOT EXERCISED is not evidence of unchanged behavior."],
-            discriminator="runtime-not-exercised",
+            discriminator="runtime-not-exercised-" + run_key,
             execution=_file_execution(execution, "not_exercised", 0),
         )
 
@@ -258,7 +259,7 @@ def _observed(file, case_id, provenance, analysis, execution, limits):
             case_id=case_id, path=path, reason=reason, provenance=provenance,
             analysis={**analysis, "method": "runtime_trace"},
             evidence=[{"kind": "manual_note", "detail": reason, "source_path": path}],
-            limitations=limits, discriminator="runtime-changed-without-witness",
+            limitations=limits, discriminator="runtime-changed-without-witness-" + run_key,
             execution=_file_execution(execution, (execution or {}).get("status", "not_tested"), len(exercised)),
         )
     if label == "SAME" and differing:
@@ -267,7 +268,7 @@ def _observed(file, case_id, provenance, analysis, execution, limits):
             case_id=case_id, path=path, reason=reason, provenance=provenance,
             analysis={**analysis, "method": "runtime_trace"},
             evidence=[{"kind": "manual_note", "detail": reason, "source_path": path}],
-            limitations=limits, discriminator="runtime-same-with-differing-inputs",
+            limitations=limits, discriminator="runtime-same-with-differing-inputs-" + run_key,
             execution=_file_execution(execution, (execution or {}).get("status", "not_tested"), len(exercised)),
         )
 
@@ -281,7 +282,7 @@ def _observed(file, case_id, provenance, analysis, execution, limits):
             analysis={**analysis, "method": "runtime_trace"},
             evidence=[{"kind": "manual_note", "detail": reason, "source_path": path}],
             limitations=limits + ["Runtime evidence requires at least one input that exercised this file."],
-            discriminator="runtime-label-without-exercised-input",
+            discriminator="runtime-label-without-exercised-input-" + run_key,
             execution=_file_execution(execution, status, 0),
         )
 
@@ -295,7 +296,7 @@ def _observed(file, case_id, provenance, analysis, execution, limits):
             analysis={**analysis, "method": "runtime_trace"},
             evidence=[{"kind": "manual_note", "detail": reason, "source_path": path}],
             limitations=limits + ["An unattributed runtime label is not an OBSERVED claim."],
-            discriminator="runtime-provenance-incomplete",
+            discriminator="runtime-provenance-incomplete-" + run_key,
             execution=_file_execution(execution, status, len(exercised)),
         )
 
@@ -320,7 +321,7 @@ def _observed(file, case_id, provenance, analysis, execution, limits):
         provenance=provenance,
         analysis={"method": "runtime_trace", **analysis},
         evidence=[evidence], limitations=limitations,
-        discriminator="runtime-" + label.lower(), execution=file_exec,
+        discriminator="runtime-" + label.lower() + "-" + run_key, execution=file_exec,
     )
 
 
