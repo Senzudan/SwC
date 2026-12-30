@@ -11,3 +11,9 @@ node_modules/
 web/vendor/
 .venv*/
 package-lock.json
+
+# External corpora remain local and are never committed to this public repository.
+data/raw/
+data/staged/
+data/derived/
+data/tmp/

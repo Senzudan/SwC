@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SwC dataset source entry",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "upstream_url",
+    "status",
+    "granularity",
+    "rights",
+    "execution"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "upstream_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "documentation_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "license_discussion_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "status": {
+      "enum": [
+        "available",
+        "candidate_not_imported",
+        "blocked_license_review"
+      ]
+    },
+    "granularity": {
+      "enum": [
+        "synthetic_multi_file_project",
+        "issue_patch_project_tests",
+        "manually_validated_reproducible_project_bug",
+        "residual_buggy_fixed_snippet_pair",
+        "reproducible_ai_software_fault_case",
+        "buggy_stable_function_snippet",
+        "domain_specific_bug_and_fix_records",
+        "reproducible_project_bug_case"
+      ]
+    },
+    "language": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "published_units": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "project_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "dataset_variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "published_task_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "published_task_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "required": [
+        "dataset_repository_license_status",
+        "dataset_repository_license",
+        "underlying_project_license_status",
+        "reuse_decision"
+      ],
+      "properties": {
+        "dataset_repository_license_status": {
+          "enum": [
+            "first_party",
+            "repository_mit",
+            "package_cc_by_4_0",
+            "not_declared"
+          ]
+        },
+        "dataset_repository_license": {
+          "type": "string"
+        },
+        "underlying_project_license_status": {
+          "enum": [
+            "not_applicable",
+            "per_repository_review_required"
+          ]
+        },
+        "reuse_decision": {
+          "enum": [
+            "available_first_party",
+            "metadata_only",
+            "metadata_only_until_rights_clarified",
+            "metadata_only_until_source_rights_checked",
+            "metadata_only_until_archive_and_source_rights_checked",
+            "blocked"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "supported_in_current_browser",
+        "requires_docker",
+        "imported_into_swc"
+      ],
+      "properties": {
+        "supported_in_current_browser": {
+          "type": "boolean"
+        },
+        "requires_docker": {
+          "type": "boolean"
+        },
+        "imported_into_swc": {
+          "type": "boolean"
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "file_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "file_count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "caveat": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
