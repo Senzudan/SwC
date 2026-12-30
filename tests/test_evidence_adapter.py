@@ -19,9 +19,9 @@ def report_for(key):
     return swc_project.impact(item["old"], item["new"], item["entry"], [row["args"] for row in item["inputs"]])
 
 
-def context_for(key, status="completed", omit_run_id=False):
+def context_for(key, status="completed", omit_run_id=False, run_id=None):
     execution = {
-        "status": status, "run_id": "test-run-" + key, "runtime": "test-runtime",
+        "status": status, "run_id": run_id or ("test-run-" + key), "runtime": "test-runtime",
         "runtime_version": "3.12-test", "completed_at": "2026-12-30T08:59:30Z",
         "input_digest": "test-inputs-" + key,
     }
