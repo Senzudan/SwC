@@ -16,7 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 
-INDEX = (WEB / "index.html").read_text(encoding="utf-8")
+INDEX = (WEB / "workspace.html").read_text(encoding="utf-8")
 APP = (WEB / "app.js").read_text(encoding="utf-8")
 IMPACT = (WEB / "impact.js").read_text(encoding="utf-8")
 PROJECT = (WEB / "py" / "swc_project.py").read_text(encoding="utf-8")
@@ -34,7 +34,7 @@ def test_page_has_no_inline_script_or_handlers():
 
 
 def test_page_and_scripts_reference_no_external_origin():
-    for name, text in (("index.html", INDEX), ("app.js", APP), ("impact.js", IMPACT), ("worker.js", WORKER)):
+    for name, text in (("workspace.html", INDEX), ("app.js", APP), ("impact.js", IMPACT), ("worker.js", WORKER)):
         assert not re.search(r"https?://", text), f"{name} mentions an absolute URL"
         assert "//cdn" not in text, name
 

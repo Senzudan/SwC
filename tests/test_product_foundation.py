@@ -5,20 +5,30 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_product_foundation_pages_and_navigation_exist():
-    for name in ("home.html", "library.html", "help.html", "site.css", "site-nav.css"):
+    for name in ("home.html", "index.html", "workspace.html", "library.html", "help.html", "site.css", "site-nav.css"):
         assert (ROOT / "web" / name).is_file(), name
 
     home = (ROOT / "web" / "home.html").read_text(encoding="utf-8")
+    landing = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     library = (ROOT / "web" / "library.html").read_text(encoding="utf-8")
     help_page = (ROOT / "web" / "help.html").read_text(encoding="utf-8")
-    workspace = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    workspace = (ROOT / "web" / "workspace.html").read_text(encoding="utf-8")
 
-    assert 'href="/library.html"' in home
-    assert 'href="/help.html"' in home
-    assert 'href="/home.html"' in workspace
-    assert "cart_pricing" in library
-    assert "SWE-bench" in library and "NOT IMPORTED" in library
-    assert "LICENCE REVIEW REQUIRED" in library
+    assert "Understand what a Python code change affects." in landing
+    assert 'href="/workspace.html"' in landing
+    assert "You can start without knowing Python." in landing
+    assert "It is an edit to a program" in help_page
+    assert "See What Changes · by Senzudan" in landing
+    assert "See What Changes · by Senzudan" in workspace
+    assert 'href="/library.html"' in landing
+    assert 'href="/help.html"' in landing
+    assert "workspace.html?project=cart_pricing#view-impact" in library
+    assert "workspace.html?project=date_formatting#view-impact" in library
+    assert "workspace.html?project=input_validation#view-impact" in library
+    assert "Static view" in workspace
+    assert "Run results" in workspace
+    assert "A connection does not prove a behaviour change" in workspace
+    assert "Paste the complete function definition in both boxes" in workspace
     assert "pytest.mark.parametrize" in help_page
     assert "NOT TESTED" in help_page
 

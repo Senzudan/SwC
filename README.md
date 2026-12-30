@@ -14,13 +14,13 @@ SwC is not an AI code reviewer and does not certify a change as safe.
 - [Overview](web/home.html) — product purpose and workflow.
 - [Case library](web/library.html) — prepared examples and external benchmark source status.
 - [Help centre](web/help.html) — labels, evidence, dataset intake and troubleshooting.
-- [Workspace](web/index.html) — the current Python comparison prototype.
+- [Workspace](web/workspace.html) — the current Python comparison prototype.
 
 ## Current capabilities
 
 The browser workspace includes an eight-change prediction challenge, a comparison workspace for two standalone Python functions, and Whole project analysis over three prepared multi-file examples: cart_pricing, date_formatting and input_validation. It separates static call-path analysis from runtime event comparison for the prepared inputs.
 
-The public site also includes a SaaS-style overview, case library and Help Centre. These are static informational pages; they do not imply user accounts, persistence, billing, repository upload or external benchmark execution.
+The public root (`/`) is a beginner-facing overview. The interactive workspace is available at `/workspace.html`, alongside the case library and Help Centre. These are static informational pages; they do not imply user accounts, persistence, billing, repository upload or external benchmark execution.
 
 ## Dataset status
 
@@ -44,7 +44,7 @@ Requirements: Python 3, Node.js 22 or later, and npm.
     npm run build:pages
     python3 tools/serve_web.py --port 8000
 
-Open http://127.0.0.1:8000.
+Open http://127.0.0.1:8000 for the overview, then choose “Open workspace”.
 
 ### Docker-backed app and tests
 

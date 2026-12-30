@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Compare two versions of Python code and inspect possible file connections and results from prepared test inputs.">
+  <title>Workspace · SwC by Senzudan</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/site-nav.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="masthead">
+      <div class="brand-lockup" aria-label="SwC by Senzudan">
+        <svg class="brand-mark" viewBox="0 0 512 512" role="img" aria-label="SwC mark" focusable="false">
+          <path fill="currentColor" d="M437 88H281c-28 0-50 10-70 30l-83 83c-22 22-31 43-25 65 7 25 35 40 60 31 10-3 19-10 28-19l79-79c14-14 29-20 48-20h35c24 0 43-9 57-25l38-44c7-8 2-22-11-22Z"/>
+          <path fill="currentColor" d="M75 424h155c28 0 51-10 72-30l85-85c22-22 31-44 25-65-7-25-35-40-60-31-10 3-19 10-28 19l-81 81c-14 14-29 20-48 20h-34c-24 0-43 9-57 25l-39 44c-7 8-2 22 10 22Z"/>
+        </svg>
+        <span class="brand-text"><span class="wordmark">SwC</span><span class="brand-caption">See What Changes · by Senzudan</span></span>
+      </div>
+      <nav class="masthead-links" aria-label="Product navigation">
+        <a href="/">Overview</a>
+        <a href="/library.html">Case library</a>
+        <a href="/help.html">Help centre</a>
+      </nav>
+    </header>
+
+    <section id="view-challenge" class="view" role="tabpanel" aria-labelledby="tab-challenge">
+      <section class="intro">
+        <h1 id="title">Compare two versions of Python code</h1>
+        <p class="dek">Make a guess, run both versions on the same examples, and see what changed.</p>
+        <p class="beginner-note">New to Python? Start with the built-in challenge. The examples are provided for you; you do not need to write code.</p>
+      </section>
+
+      <span class="visually-hidden" id="comparison-verdict-vocabulary">DIFFERENT · NO DIFFERENCE FOUND · NOT TESTED</span>
+      <section class="challenge-card" aria-label="Eight-change challenge">
+        <div class="challenge-progress">
+          <span id="challenge-progress-label">Change 1 of 8</span>
+          <progress id="challenge-progress" max="8" value="1">1 of 8</progress>
+          <span id="challenge-score">0 / 0 correct</span>
+        </div>
+        <div class="code-grid challenge-code">
+          <section class="code-pane">
+            <h2>Before <span class="code-caption">Earlier version</span></h2>
+            <pre id="challenge-old-code" class="code-preview" aria-label="Previous code"></pre>
+          </section>
+          <section class="code-pane">
+            <h2>After <span class="code-caption">Updated version</span></h2>
+            <pre id="challenge-new-code" class="code-preview" aria-label="Changed code"></pre>
+          </section>
+        </div>
+        <div id="challenge-guess-mount" class="guess-mount">
+          <p class="guess-explainer">Choose what you expect before the test runs: <strong>Same</strong> means the result will match; <strong>Different</strong> means it will change.</p>
+          <div id="guess-actions" class="guess-actions" aria-label="Choose your prediction">
+            <button id="guess-same" class="guess-button" type="button">Same</button>
+            <button id="guess-different" class="guess-button guess-button-accent" type="button">Different</button>
+          </div>
+        </div>
+        <p id="challenge-status" class="challenge-status" aria-live="polite">Choose what you think will happen.</p>
+        <div class="challenge-actions">
+          <button id="challenge-action" class="text-button" type="button" hidden>Next change</button>
+          <button id="copy-challenge-result" class="text-button" type="button" hidden>Copy score</button>
+        </div>
+        <p id="challenge-copy-status" class="notice" role="status" aria-live="polite"></p>
+        <div id="challenge-output" class="comparison-output">
+          <p id="notice" class="notice" role="status" aria-live="polite"></p>
+          <section id="result" class="result" aria-live="polite" hidden></section>
+        </div>
+      </section>
+    </section>
+
+    <nav class="view-tabs" role="tablist" aria-label="Other views">
+      <button id="tab-challenge" class="tab tab-active" type="button" role="tab" tabindex="0" aria-selected="true" aria-controls="view-challenge">Challenge</button>
+      <button id="tab-compare" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-compare">Paste your own</button>
+      <button id="tab-impact" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-impact">Whole project</button>
+    </nav>
+
+    <section id="view-compare" class="view secondary-view" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <header class="section-heading">
+        <h1>Try your own change</h1>
+        <p>Choose a built-in example or paste the complete definition of one Python function in both boxes. “Before” is the earlier version; “After” is the updated version.</p>
+      </header>
+      <section class="editor-card" aria-label="Paste a function comparison">
+        <label class="field-label" for="example">Example</label>
+        <select id="example" aria-describedby="paste-code-help">
+          <option value="custom">Paste your own code</option>
+        </select>
+        <p id="paste-code-help" class="field-help">When you choose “Paste your own code”, the boxes are cleared. Paste the same function name in both versions, then make a Same or Different prediction. Example: <code>def f(value):</code>.</p>
+        <div class="code-grid">
+          <section class="code-pane">
+            <label class="field-label" for="old-code">Before</label>
+            <textarea id="old-code" spellcheck="false" aria-label="Old function code" placeholder="def f(value):&#10;    return value"></textarea>
+          </section>
+          <section class="code-pane">
+            <label class="field-label" for="new-code">After</label>
+            <textarea id="new-code" spellcheck="false" aria-label="New function code" placeholder="def f(value):&#10;    return value + 1"></textarea>
+          </section>
+        </div>
+        <label class="field-label function-label" for="function-name">Function name</label>
+        <input id="function-name" value="f" autocomplete="off" spellcheck="false">
+        <input id="intent" type="hidden" aria-hidden="true">
+        <fieldset class="visually-hidden" aria-hidden="true">
+          <legend>Your prediction</legend>
+          <label><input type="radio" name="guess" value="same behaviour">Same</label>
+          <label><input type="radio" name="guess" value="different">Different</label>
+        </fieldset>
+        <button id="run" class="visually-hidden" type="button" tabindex="-1" aria-hidden="true">Lock guess and run</button>
+        <div id="paste-guess-mount" class="guess-mount"></div>
+        <div id="paste-output" class="comparison-output"></div>
+      </section>
+    </section>
+
+    <section id="view-impact" class="view secondary-view" role="tabpanel" aria-labelledby="tab-impact" hidden>
+      <header class="section-heading">
+        <h1>Whole project</h1>
+        <p>Choose a prepared project, predict which files may behave differently, then compare that guess with what the test runs recorded.</p>
+      </header>
+      <section class="project-card" aria-label="Project impact comparison">
+        <div class="project-vocabulary" aria-label="How to read the project results">
+          <div class="vocabulary-group">
+            <h2>1. Code connections <span>Static view</span></h2>
+            <p>This part reads the code without running it. It looks for places that may connect to the edited code.</p>
+            <ul>
+              <li><strong>CHANGED</strong> — this file contains code that was edited.</li>
+              <li><strong>LINKED</strong> — the tool followed a code connection from this file to the edit. A connection does not prove a behaviour change.</li>
+              <li><strong>UNKNOWN</strong> — the tool could not follow part of a possible connection.</li>
+              <li><strong>NO CALL PATH</strong> — no connection was found among the calls the tool could follow. The file could still behave differently.</li>
+            </ul>
+          </div>
+          <div class="vocabulary-group">
+            <h2>2. What happened when tested <span>Run results</span></h2>
+            <p>This part runs both versions on the prepared examples and records what happened.</p>
+            <ul>
+              <li><strong>CHANGED</strong> — at least one tested input produced different recorded behaviour in this file.</li>
+              <li><strong>SAME</strong> — the file ran and its recorded events matched for every prepared input.</li>
+              <li><strong>NOT EXERCISED</strong> — none of the prepared examples entered this file.</li>
+            </ul>
+          </div>
+          <p class="vocabulary-limit">These are two different views. A connection is not proof of a behaviour change. “SAME” only describes the prepared inputs tried; it does not prove the file will always behave the same.</p>
+        </div>
+        <label class="field-label" for="impact-example">Prepared project</label>
+        <select id="impact-example"></select>
+        <p id="impact-note" class="project-note"></p>
+        <fieldset class="guess-field-wide" id="impact-files">
+          <legend class="field-label">Which files will behave differently?</legend>
+        </fieldset>
+        <p class="project-hint"><strong>Your prediction:</strong> select every file you expect to behave differently. Leave them all clear if you expect no change. You will see the test results after you run both versions.</p>
+        <button id="impact-run" class="button button-primary" type="button">Run whole project</button>
+        <p id="impact-notice" class="notice" role="status" aria-live="polite"></p>
+        <section id="impact-result" class="result" aria-live="polite" hidden></section>
+      </section>
+    </section>
+
+    <details class="how-it-works">
+      <summary>How this works and what it can't tell you</summary>
+      <div class="how-content">
+        <h2>Function comparison</h2>
+        <p>It compares one function, extracted by you. Real code may depend on imports, globals, classes, files and packages that this page cannot reconstruct.</p>
+        <p>The browser runner supports the Python standard library only. Code needing an additional package, a file, a database or the network is reported as <strong>NOT TESTED</strong>, not guessed at.</p>
+        <p>Finite inputs can reveal a difference; they cannot prove that two functions are equivalent. No difference found is not proof of equivalence. A difference is not automatically a bug. You still have to decide whether it was intended.</p>
+        <p>The in-browser runtime is not a formal isolation proof. Network access is restricted, a worker is terminated on timeout, and each run discards its interpreter. The browser process hosting the page is still involved.</p>
+
+        <h2>Whole-project analysis</h2>
+        <p>Static labels describe source and resolved call paths, not runtime impact:</p>
+        <ul>
+          <li><strong>CHANGED:</strong> this file defines a function whose source changed, or its module-level code changed.</li>
+          <li><strong>LINKED:</strong> the analyser resolved a call path from this file to a changed function. Reachable is not the same as affected.</li>
+          <li><strong>UNKNOWN:</strong> a call on a path could not be resolved. Dynamic dispatch, callbacks, <code>getattr</code>, function tables, decorators, monkeypatching and generated code can prevent resolution.</li>
+          <li><strong>NO CALL PATH:</strong> every call site the analyser saw was resolved and none reaches the change. This does not mean the file is unaffected.</li>
+        </ul>
+        <p>Observed labels describe only the prepared inputs:</p>
+        <ul>
+          <li><strong>CHANGED:</strong> recorded calls, returns or exceptions differed on at least one prepared input.</li>
+          <li><strong>SAME:</strong> the file was entered and its recorded calls, returns and exceptions were identical on every prepared input.</li>
+          <li><strong>NOT EXERCISED:</strong> no prepared input reached the file. That is an absence of evidence, not evidence of safety.</li>
+        </ul>
+        <p>There are three prepared projects, not complete impact coverage for arbitrary code. Observations cover only the inputs listed for the selected project; a file marked NOT EXERCISED has not been tested. Calls such as <code>value.strip()</code> or <code>table.get(key)</code> on values with unknown types are treated as outside the project. If such a value were an instance of a project class, a project method could be missed.</p>
+      </div>
+    </details>
+
+    <footer>
+      <span>Python · runs in your browser</span>
+      <span>SwC · by Senzudan</span>
+    </footer>
+  </main>
+  <script src="/app.js"></script>
+  <script src="/impact.js"></script>
+</body>
+</html>

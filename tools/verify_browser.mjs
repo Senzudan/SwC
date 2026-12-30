@@ -146,13 +146,19 @@ try {
   });
 
   await page.goto(site.base, { waitUntil: 'domcontentloaded' });
+  check('public root explains SwC before exposing the workspace',
+    await page.$eval('h1', (element) => element.textContent.trim() === 'Understand what a Python code change affects.')
+    && await page.$eval('body', (element) => element.innerText.includes('You can start without knowing Python.'))
+    && await page.$eval('a[href="/workspace.html"]', (element) => element.textContent.includes('Open')));
 
+  await page.goto(`${site.base}/workspace.html`, { waitUntil: 'domcontentloaded' });
   check('challenge is the first screen',
     await page.$eval('#view-challenge', (element) => !element.hidden)
     && await page.$eval('#tab-challenge', (element) => element.getAttribute('aria-selected') === 'true'));
-  check('headline and one-line instruction match the brief',
-    await page.$eval('#title', (element) => element.textContent.trim() === 'Think you know what this change does?')
-    && await page.$eval('.dek', (element) => element.textContent.trim() === 'Guess, then watch both versions run.'));
+  check('workspace explains the guided task in plain language',
+    await page.$eval('#title', (element) => element.textContent.trim() === 'Compare two versions of Python code')
+    && await page.$eval('.dek', (element) => element.textContent.includes('same examples'))
+    && await page.$eval('.beginner-note', (element) => element.textContent.includes('do not need to write code')));
   check('the first challenge presents before/after code and two large choices',
     await page.$eval('#challenge-old-code', (element) => element.textContent.length > 0)
     && await page.$eval('#challenge-new-code', (element) => element.textContent.length > 0)
@@ -160,6 +166,15 @@ try {
     && await page.$eval('#guess-different', (element) => element.textContent.trim() === 'Different'));
   check('challenge progress starts at one of eight',
     await page.$eval('#challenge-progress', (element) => Number(element.max) === 8 && Number(element.value) === 1));
+  await page.click('#tab-compare');
+  await page.select('#example', 'custom');
+  check('choosing Paste your own clears the supplied example',
+    await page.$eval('#old-code', (element) => element.value === '')
+    && await page.$eval('#new-code', (element) => element.value === ''));
+  check('custom-code form tells the beginner what to paste',
+    await page.$eval('#paste-code-help', (element) => element.textContent.includes('complete definition')));
+  await page.select('#example', 'clamp');
+  await page.click('#tab-challenge');
   await page.focus('#tab-challenge');
   await page.keyboard.press('ArrowRight');
   check('ArrowRight moves focus and selection to Paste your own',
@@ -290,6 +305,13 @@ try {
   });
   check('syntax error is reported as NOT TESTED', syntax.verdict === 'NOT TESTED' && /syntax/i.test(syntax.text));
 
+  // A case-library link opens the requested project, not the default first project.
+  await page.goto(`${site.base}/workspace.html?project=input_validation#view-impact`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelectorAll('#impact-example option').length > 0, { timeout: 10000 });
+  check('case-library deep link opens Whole project on Input validation',
+    await page.$eval('#view-impact', (element) => !element.hidden)
+    && await page.$eval('#impact-example', (element) => element.value === 'input_validation'));
+
   // 9. Whole project details remain readable at mobile widths.
   // Set mobile emulation before the first project run; Chromium can reload
   // when the isMobile flag changes.
@@ -298,6 +320,12 @@ try {
   await page.click('#tab-impact');
   await page.waitForFunction(() => document.querySelectorAll('#impact-example option').length > 0, { timeout: 10000 });
   check('Whole project tab opens with prepared examples', await page.$eval('#view-impact', (element) => !element.hidden));
+  check('static and observed label guides appear before prediction controls',
+    await page.$eval('.project-vocabulary', (element) => {
+      const controls = document.getElementById('impact-files');
+      return element.getBoundingClientRect().bottom < controls.getBoundingClientRect().top
+        && element.textContent.includes('A connection is not proof of a behaviour change');
+    }));
   check('Whole project run button is available', await page.$eval('#impact-run', (element) => element.disabled === false));
   await page.click('#impact-run');
   await page.waitForFunction(() => {

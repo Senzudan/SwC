@@ -4,162 +4,73 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Investigate software changes with separate evidence for observed behaviour, static links, predictions and unknowns.">
-  <title>Change impact workspace · See What Changes</title>
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/site-nav.css">
+  <meta name="description" content="See what changed, what the evidence shows, and what is still unknown.">
+  <title>See What Changes · Evidence-led change impact</title>
+  <link rel="stylesheet" href="/site.css">
 </head>
 <body>
-  <main class="page-shell">
-    <header class="masthead">
-      <div class="brand-lockup" aria-label="Senzudan">
-        <svg class="brand-mark" viewBox="0 0 512 512" role="img" aria-label="Senzudan mark" focusable="false">
-          <path fill="currentColor" d="M437 88H281c-28 0-50 10-70 30l-83 83c-22 22-31 43-25 65 7 25 35 40 60 31 10-3 19-10 28-19l79-79c14-14 29-20 48-20h35c24 0 43-9 57-25l38-44c7-8 2-22-11-22Z"/>
-          <path fill="currentColor" d="M75 424h155c28 0 51-10 72-30l85-85c22-22 31-44 25-65-7-25-35-40-60-31-10 3-19 10-28 19l-81 81c-14 14-29 20-48 20h-34c-24 0-43 9-57 25l-39 44c-7 8-2 22 10 22Z"/>
-        </svg>
-        <span class="wordmark">Senzudan</span>
+  <header class="site-header">
+    <a class="site-brand" href="/" aria-label="SwC by Senzudan home"><span class="brand-symbol" aria-hidden="true">↗</span><span><strong>SwC</strong><small>See What Changes · by Senzudan</small></span></a>
+    <nav class="site-nav" aria-label="Main navigation"><a class="active" href="/" aria-current="page">Overview</a><a href="/library.html">Case library</a><a href="/help.html">Help centre</a><a class="nav-cta" href="/workspace.html">Open workspace <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> PYTHON CHANGE INVESTIGATION · EVIDENCE FIRST</p>
+        <h1>Understand what a Python code change affects.</h1>
+        <p class="hero-text">SwC compares an earlier and an updated version of Python code. It helps you see which files may be connected to an edit and what happened when both versions ran on the same prepared examples.</p>
+        <div class="hero-actions"><a class="button button-primary" href="/workspace.html">Open the workspace <span aria-hidden="true">→</span></a><a class="button button-secondary" href="/library.html">Explore case library</a></div>
+        <p class="hero-note">For Python learners, developers and code reviewers · Start with guided examples · No code to write</p>
       </div>
-      <nav class="masthead-links" aria-label="Product navigation">
-        <a href="/home.html">Overview</a>
-        <a href="/library.html">Case library</a>
-        <a href="/help.html">Help</a>
-      </nav>
-    </header>
-
-    <section id="view-challenge" class="view" role="tabpanel" aria-labelledby="tab-challenge">
-      <section class="intro">
-        <h1 id="title">Think you know what this change does?</h1>
-        <p class="dek">Guess, then watch both versions run.</p>
-      </section>
-
-      <span class="visually-hidden" id="comparison-verdict-vocabulary">DIFFERENT · NO DIFFERENCE FOUND · NOT TESTED</span>
-      <section class="challenge-card" aria-label="Eight-change challenge">
-        <div class="challenge-progress">
-          <span id="challenge-progress-label">Change 1 of 8</span>
-          <progress id="challenge-progress" max="8" value="1">1 of 8</progress>
-          <span id="challenge-score">0 / 0 correct</span>
+      <div class="hero-visual" aria-label="Illustrative change impact report">
+        <div class="visual-topline"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>ILLUSTRATIVE REPORT</span><span class="visual-tag">EVIDENCE VIEW</span></div>
+        <div class="visual-change">
+          <div class="visual-file"><span class="file-icon">PY</span><span><strong>pricing.py</strong><small>Changed function · discount_for</small></span><b class="pill pill-changed">CHANGED</b></div>
+          <div class="tree-line"><span></span><span>resolved call path</span></div>
+          <div class="visual-file"><span class="file-icon">PY</span><span><strong>invoice.py</strong><small>Calls the changed function</small></span><b class="pill pill-linked">LINKED</b></div>
+          <div class="tree-line muted-line"><span></span><span>runtime evidence is separate</span></div>
+          <div class="visual-file"><span class="file-icon">?</span><span><strong>dynamic callback</strong><small>Could not be resolved statically</small></span><b class="pill pill-unknown">UNKNOWN</b></div>
         </div>
-        <div class="code-grid challenge-code">
-          <section class="code-pane">
-            <h2>Before</h2>
-            <pre id="challenge-old-code" class="code-preview" aria-label="Previous code"></pre>
-          </section>
-          <section class="code-pane">
-            <h2>After</h2>
-            <pre id="challenge-new-code" class="code-preview" aria-label="Changed code"></pre>
-          </section>
-        </div>
-        <div id="challenge-guess-mount" class="guess-mount">
-          <div id="guess-actions" class="guess-actions" aria-label="Choose your prediction">
-            <button id="guess-same" class="guess-button" type="button">Same</button>
-            <button id="guess-different" class="guess-button guess-button-accent" type="button">Different</button>
-          </div>
-        </div>
-        <p id="challenge-status" class="challenge-status" aria-live="polite">Choose what you think will happen.</p>
-        <div class="challenge-actions">
-          <button id="challenge-action" class="text-button" type="button" hidden>Next change</button>
-          <button id="copy-challenge-result" class="text-button" type="button" hidden>Copy score</button>
-        </div>
-        <p id="challenge-copy-status" class="notice" role="status" aria-live="polite"></p>
-        <div id="challenge-output" class="comparison-output">
-          <p id="notice" class="notice" role="status" aria-live="polite"></p>
-          <section id="result" class="result" aria-live="polite" hidden></section>
-        </div>
-      </section>
-    </section>
-
-    <nav class="view-tabs" role="tablist" aria-label="Other views">
-      <button id="tab-challenge" class="tab tab-active" type="button" role="tab" tabindex="0" aria-selected="true" aria-controls="view-challenge">Challenge</button>
-      <button id="tab-compare" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-compare">Paste your own</button>
-      <button id="tab-impact" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-impact">Whole project</button>
-    </nav>
-
-    <section id="view-compare" class="view secondary-view" role="tabpanel" aria-labelledby="tab-compare" hidden>
-      <header class="section-heading">
-        <h1>Try your own change</h1>
-        <p>Paste the old and new versions of one Python function. Choose Same or Different to run them.</p>
-      </header>
-      <section class="editor-card" aria-label="Paste a function comparison">
-        <label class="field-label" for="example">Example</label>
-        <select id="example">
-          <option value="custom">Paste your own code</option>
-        </select>
-        <div class="code-grid">
-          <section class="code-pane">
-            <label class="field-label" for="old-code">Before</label>
-            <textarea id="old-code" spellcheck="false" aria-label="Old function code"></textarea>
-          </section>
-          <section class="code-pane">
-            <label class="field-label" for="new-code">After</label>
-            <textarea id="new-code" spellcheck="false" aria-label="New function code"></textarea>
-          </section>
-        </div>
-        <label class="field-label function-label" for="function-name">Function name</label>
-        <input id="function-name" value="f" autocomplete="off" spellcheck="false">
-        <input id="intent" type="hidden" aria-hidden="true">
-        <fieldset class="visually-hidden" aria-hidden="true">
-          <legend>Your prediction</legend>
-          <label><input type="radio" name="guess" value="same behaviour">Same</label>
-          <label><input type="radio" name="guess" value="different">Different</label>
-        </fieldset>
-        <button id="run" class="visually-hidden" type="button" tabindex="-1" aria-hidden="true">Lock guess and run</button>
-        <div id="paste-guess-mount" class="guess-mount"></div>
-        <div id="paste-output" class="comparison-output"></div>
-      </section>
-    </section>
-
-    <section id="view-impact" class="view secondary-view" role="tabpanel" aria-labelledby="tab-impact" hidden>
-      <header class="section-heading">
-        <h1>Whole project</h1>
-        <p>Predict which files will change, then compare the call path with what the prepared runs observed.</p>
-      </header>
-      <section class="project-card" aria-label="Project impact comparison">
-        <label class="field-label" for="impact-example">Prepared project</label>
-        <select id="impact-example"></select>
-        <p id="impact-note" class="project-note"></p>
-        <fieldset class="guess-field-wide" id="impact-files">
-          <legend class="field-label">Which files will behave differently?</legend>
-        </fieldset>
-        <p class="project-hint">Select every file you expect to behave differently. Leave them all clear if you expect no change.</p>
-        <button id="impact-run" class="button button-primary" type="button">Run whole project</button>
-        <p id="impact-notice" class="notice" role="status" aria-live="polite"></p>
-        <section id="impact-result" class="result" aria-live="polite" hidden></section>
-      </section>
-    </section>
-
-    <details class="how-it-works">
-      <summary>How this works and what it can't tell you</summary>
-      <div class="how-content">
-        <h2>Function comparison</h2>
-        <p>It compares one function, extracted by you. Real code may depend on imports, globals, classes, files and packages that this page cannot reconstruct.</p>
-        <p>The browser runner supports the Python standard library only. Code needing an additional package, a file, a database or the network is reported as <strong>NOT TESTED</strong>, not guessed at.</p>
-        <p>Finite inputs can reveal a difference; they cannot prove that two functions are equivalent. No difference found is not proof of equivalence. A difference is not automatically a bug. You still have to decide whether it was intended.</p>
-        <p>The in-browser runtime is not a formal isolation proof. Network access is restricted, a worker is terminated on timeout, and each run discards its interpreter. The browser process hosting the page is still involved.</p>
-
-        <h2>Whole-project analysis</h2>
-        <p>Static labels describe source and resolved call paths, not runtime impact:</p>
-        <ul>
-          <li><strong>CHANGED:</strong> this file defines a function whose source changed, or its module-level code changed.</li>
-          <li><strong>LINKED:</strong> the analyser resolved a call path from this file to a changed function. Reachable is not the same as affected.</li>
-          <li><strong>UNKNOWN:</strong> a call on a path could not be resolved. Dynamic dispatch, callbacks, <code>getattr</code>, function tables, decorators, monkeypatching and generated code can prevent resolution.</li>
-          <li><strong>NO CALL PATH:</strong> every call site the analyser saw was resolved and none reaches the change. This does not mean the file is unaffected.</li>
-        </ul>
-        <p>Observed labels describe only the prepared inputs:</p>
-        <ul>
-          <li><strong>CHANGED:</strong> recorded calls, returns or exceptions differed on at least one prepared input.</li>
-          <li><strong>SAME:</strong> the file was entered and its recorded calls, returns and exceptions were identical on every prepared input.</li>
-          <li><strong>NOT EXERCISED:</strong> no prepared input reached the file. That is an absence of evidence, not evidence of safety.</li>
-        </ul>
-        <p>There are three prepared projects, not complete impact coverage for arbitrary code. Observations cover only the inputs listed for the selected project; a file marked NOT EXERCISED has not been tested. Calls such as <code>value.strip()</code> or <code>table.get(key)</code> on values with unknown types are treated as outside the project. If such a value were an instance of a project class, a project method could be missed.</p>
+        <div class="visual-foot"><span>Illustrative structure only</span><span>Not a live analysis</span></div>
       </div>
-    </details>
-
-    <footer>
-      <span>Python · runs in your browser</span>
-      <span>See What Changes</span>
-    </footer>
+    </section>
+    <section class="starter-strip wrap" aria-labelledby="starter-title">
+      <div class="starter-heading">
+        <p class="eyebrow">NEW TO THIS?</p>
+        <h2 id="starter-title">You can start without knowing Python.</h2>
+        <p>A guided example gives you the code, the choices and the explanation. You can learn what the tool shows before trying your own code.</p>
+      </div>
+      <div class="starter-steps">
+        <article><span>1</span><div><h3>Look at two versions</h3><p>“Before” is the earlier code. “After” is the updated code.</p></div></article>
+        <article><span>2</span><div><h3>Make a prediction</h3><p>Choose whether you expect the result to stay the same or change.</p></div></article>
+        <article><span>3</span><div><h3>See the result</h3><p>SwC runs both versions on the same prepared examples and shows the evidence.</p></div></article>
+      </div>
+    </section>
+    <section class="evidence-strip wrap" aria-label="Evidence categories">
+      <div><span class="evidence-label observed">OBSERVED</span><strong>What happened in the test</strong><p>Results recorded when both versions ran on the prepared examples.</p></div>
+      <div><span class="evidence-label linked">LINKED</span><strong>What the code connects to</strong><p>A path the tool could follow from one file to changed code.</p></div>
+      <div><span class="evidence-label guessed">GUESSED</span><strong>What you expect</strong><p>Your prediction before the test runs.</p></div>
+      <div><span class="evidence-label unknown">UNKNOWN</span><strong>What we cannot tell yet</strong><p>The available information was not enough to answer.</p></div>
+    </section>
+    <section class="section wrap">
+      <div class="section-heading"><p class="eyebrow">A CLEARER WAY TO EXPLORE CODE CHANGES</p><h2>First understand the change. Then inspect the evidence.</h2><p>A code change is an edit to a program. SwC helps you ask two separate questions: which files can be connected to the edited code, and what changed when both versions were run on the examples provided?</p></div>
+      <div class="feature-grid">
+        <article class="feature-card"><span class="feature-number">01</span><h3>Compare two versions</h3><p>See the earlier code beside the updated code. Start with a guided example; you do not need to write Python.</p><a href="/workspace.html">Open comparison workspace →</a></article>
+        <article class="feature-card"><span class="feature-number">02</span><h3>See possible connections</h3><p>Find files that the tool can connect to the edit, and see where it cannot follow the code.</p><a href="/help.html#labels">Understand the labels →</a></article>
+        <article class="feature-card"><span class="feature-number">03</span><h3>Check what happened</h3><p>Run both versions on prepared examples, then inspect the results and what was not tested.</p><a href="/help.html#evidence">Read the evidence guide →</a></article>
+      </div>
+    </section>
+    <section class="statement-band"><div class="wrap statement-inner"><p class="eyebrow">THE PRODUCT PRINCIPLE</p><h2>A connection is not a result.<br>A test result has limits.<br>Unknown does not mean safe.</h2><p>SwC helps you investigate a change. It does not decide whether that change is correct or safe.</p></div></section>
+    <section class="section wrap">
+      <div class="section-heading"><p class="eyebrow">START WITH TRACEABLE CASES</p><h2>Learn from code changes with verifiable sources.</h2><p>Start with three prepared teaching projects. External benchmark sources are still being reviewed and are not included in the workspace.</p></div>
+      <div class="source-grid">
+        <article class="source-card"><span class="source-status status-ready">IN WORKSPACE</span><h3>Prepared SwC projects</h3><p>Cart pricing, date formatting and input validation. Small, inspectable examples with explicit limitations.</p><a href="/library.html#prepared">View prepared projects →</a></article>
+        <article class="source-card"><span class="source-status status-review">CANDIDATE SOURCE</span><h3>SWE-bench</h3><p>Real issue-to-fix tasks with repository revisions and test environments. Docker execution is required for faithful evaluation.</p><a href="/library.html#swe-bench">Review dataset details →</a></article>
+        <article class="source-card"><span class="source-status status-blocked">LICENCE REVIEW</span><h3>BugsInPy</h3><p>A benchmark of Python bugs. Its repository currently lacks a clear top-level licence statement.</p><a href="/library.html#bugsinpy">Review source status →</a></article>
+      </div>
+    </section>
+    <section class="cta-panel wrap"><div><p class="eyebrow">START AN INVESTIGATION</p><h2>Make the evidence easy to inspect.</h2><p>Try the current Python workspace, then explore the cases and the limits of each result.</p></div><a class="button button-primary" href="/">Open SwC workspace <span aria-hidden="true">→</span></a></section>
   </main>
-  <script src="/app.js"></script>
-  <script src="/impact.js"></script>
+  <footer class="site-footer wrap"><a class="site-brand" href="/"><span class="brand-symbol" aria-hidden="true">↗</span><span><strong>SwC</strong><small>See What Changes</small></span></a><div class="footer-links"><a href="/library.html">Case library</a><a href="/help.html">Help centre</a><a href="https://github.com/gagankishoreint-glitch/SwC" target="_blank" rel="noopener noreferrer">GitHub</a></div><p>Evidence for investigation. Not a guarantee of correctness or safety.</p></footer>
 </body>
 </html>

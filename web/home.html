@@ -10,17 +10,17 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="site-brand" href="/home.html" aria-label="See What Changes home"><span class="brand-symbol" aria-hidden="true">↗</span><span><strong>SwC</strong><small>See What Changes</small></span></a>
-    <nav class="site-nav" aria-label="Main navigation"><a class="active" href="/home.html" aria-current="page">Overview</a><a href="/library.html">Case library</a><a href="/help.html">Help centre</a><a class="nav-cta" href="/">Open workspace <span aria-hidden="true">↗</span></a></nav>
+    <a class="site-brand" href="/" aria-label="SwC by Senzudan home"><span class="brand-symbol" aria-hidden="true">↗</span><span><strong>SwC</strong><small>See What Changes · by Senzudan</small></span></a>
+    <nav class="site-nav" aria-label="Main navigation"><a class="active" href="/" aria-current="page">Overview</a><a href="/library.html">Case library</a><a href="/help.html">Help centre</a><a class="nav-cta" href="/workspace.html">Open workspace <span aria-hidden="true">↗</span></a></nav>
   </header>
   <main>
     <section class="hero wrap">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> CHANGE IMPACT · EVIDENCE FIRST</p>
-        <h1>See what a change touches. Understand what it actually did.</h1>
-        <p class="hero-text">Investigate code changes without confusing a possible dependency with an observed behaviour change. SwC keeps evidence, predictions and unknowns separate.</p>
-        <div class="hero-actions"><a class="button button-primary" href="/">Open the workspace <span aria-hidden="true">→</span></a><a class="button button-secondary" href="/library.html">Explore case library</a></div>
-        <p class="hero-note">Python-focused prototype · No AI reviewer claims · No proof of safety</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> PYTHON CHANGE INVESTIGATION · EVIDENCE FIRST</p>
+        <h1>Understand what a Python code change affects.</h1>
+        <p class="hero-text">SwC compares an earlier and an updated version of Python code. It helps you see which files may be connected to an edit and what happened when both versions ran on the same prepared examples.</p>
+        <div class="hero-actions"><a class="button button-primary" href="/workspace.html">Open the workspace <span aria-hidden="true">→</span></a><a class="button button-secondary" href="/library.html">Explore case library</a></div>
+        <p class="hero-note">For Python learners, developers and code reviewers · Start with guided examples · No code to write</p>
       </div>
       <div class="hero-visual" aria-label="Illustrative change impact report">
         <div class="visual-topline"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>ILLUSTRATIVE REPORT</span><span class="visual-tag">EVIDENCE VIEW</span></div>
@@ -34,23 +34,35 @@
         <div class="visual-foot"><span>Illustrative structure only</span><span>Not a live analysis</span></div>
       </div>
     </section>
-    <section class="evidence-strip wrap" aria-label="Evidence categories">
-      <div><span class="evidence-label observed">OBSERVED</span><strong>What the tested run did</strong><p>Recorded outputs, calls and exceptions.</p></div>
-      <div><span class="evidence-label linked">LINKED</span><strong>What static analysis connects</strong><p>Resolved source-level call paths.</p></div>
-      <div><span class="evidence-label guessed">GUESSED</span><strong>What someone expects</strong><p>A prediction, not a result.</p></div>
-      <div><span class="evidence-label unknown">UNKNOWN</span><strong>What the evidence cannot answer</strong><p>Unresolved or unexamined behaviour.</p></div>
-    </section>
-    <section class="section wrap">
-      <div class="section-heading"><p class="eyebrow">A REVIEW WORKFLOW, NOT ANOTHER AI VERDICT</p><h2>Keep the different kinds of evidence apart.</h2><p>Static analysis can find a path. Runtime testing can show behaviour on the inputs it tried. Neither should silently become a claim that a change is safe.</p></div>
-      <div class="feature-grid">
-        <article class="feature-card"><span class="feature-number">01</span><h3>Inspect a change</h3><p>Compare old and new Python functions or explore one of the prepared multi-file projects.</p><a href="/">Open comparison workspace →</a></article>
-        <article class="feature-card"><span class="feature-number">02</span><h3>Trace relationships</h3><p>See changed files, resolved call paths and places where static resolution stops.</p><a href="/help.html#labels">Understand the labels →</a></article>
-        <article class="feature-card"><span class="feature-number">03</span><h3>Read the evidence</h3><p>Inspect what ran, what differed, what was not exercised and which assumptions remain.</p><a href="/help.html#evidence">Read the evidence guide →</a></article>
+    <section class="starter-strip wrap" aria-labelledby="starter-title">
+      <div class="starter-heading">
+        <p class="eyebrow">NEW TO THIS?</p>
+        <h2 id="starter-title">You can start without knowing Python.</h2>
+        <p>A guided example gives you the code, the choices and the explanation. You can learn what the tool shows before trying your own code.</p>
+      </div>
+      <div class="starter-steps">
+        <article><span>1</span><div><h3>Look at two versions</h3><p>“Before” is the earlier code. “After” is the updated code.</p></div></article>
+        <article><span>2</span><div><h3>Make a prediction</h3><p>Choose whether you expect the result to stay the same or change.</p></div></article>
+        <article><span>3</span><div><h3>See the result</h3><p>SwC runs both versions on the same prepared examples and shows the evidence.</p></div></article>
       </div>
     </section>
-    <section class="statement-band"><div class="wrap statement-inner"><p class="eyebrow">THE PRODUCT PRINCIPLE</p><h2>Observed is evidence.<br>Linked is a lead.<br>Unknown is not safe.</h2><p>SwC is designed to help a reviewer investigate—not to make the decision for them.</p></div></section>
+    <section class="evidence-strip wrap" aria-label="Evidence categories">
+      <div><span class="evidence-label observed">OBSERVED</span><strong>What happened in the test</strong><p>Results recorded when both versions ran on the prepared examples.</p></div>
+      <div><span class="evidence-label linked">LINKED</span><strong>What the code connects to</strong><p>A path the tool could follow from one file to changed code.</p></div>
+      <div><span class="evidence-label guessed">GUESSED</span><strong>What you expect</strong><p>Your prediction before the test runs.</p></div>
+      <div><span class="evidence-label unknown">UNKNOWN</span><strong>What we cannot tell yet</strong><p>The available information was not enough to answer.</p></div>
+    </section>
     <section class="section wrap">
-      <div class="section-heading"><p class="eyebrow">START WITH TRACEABLE CASES</p><h2>Learn from code changes with verifiable sources.</h2><p>The current workspace has three prepared teaching projects. External benchmark sources are being evaluated for reproducibility, execution requirements and licensing before any cases are imported.</p></div>
+      <div class="section-heading"><p class="eyebrow">A CLEARER WAY TO EXPLORE CODE CHANGES</p><h2>First understand the change. Then inspect the evidence.</h2><p>A code change is an edit to a program. SwC helps you ask two separate questions: which files can be connected to the edited code, and what changed when both versions were run on the examples provided?</p></div>
+      <div class="feature-grid">
+        <article class="feature-card"><span class="feature-number">01</span><h3>Compare two versions</h3><p>See the earlier code beside the updated code. Start with a guided example; you do not need to write Python.</p><a href="/workspace.html">Open comparison workspace →</a></article>
+        <article class="feature-card"><span class="feature-number">02</span><h3>See possible connections</h3><p>Find files that the tool can connect to the edit, and see where it cannot follow the code.</p><a href="/help.html#labels">Understand the labels →</a></article>
+        <article class="feature-card"><span class="feature-number">03</span><h3>Check what happened</h3><p>Run both versions on prepared examples, then inspect the results and what was not tested.</p><a href="/help.html#evidence">Read the evidence guide →</a></article>
+      </div>
+    </section>
+    <section class="statement-band"><div class="wrap statement-inner"><p class="eyebrow">THE PRODUCT PRINCIPLE</p><h2>A connection is not a result.<br>A test result has limits.<br>Unknown does not mean safe.</h2><p>SwC helps you investigate a change. It does not decide whether that change is correct or safe.</p></div></section>
+    <section class="section wrap">
+      <div class="section-heading"><p class="eyebrow">START WITH TRACEABLE CASES</p><h2>Learn from code changes with verifiable sources.</h2><p>Start with three prepared teaching projects. External benchmark sources are still being reviewed and are not included in the workspace.</p></div>
       <div class="source-grid">
         <article class="source-card"><span class="source-status status-ready">IN WORKSPACE</span><h3>Prepared SwC projects</h3><p>Cart pricing, date formatting and input validation. Small, inspectable examples with explicit limitations.</p><a href="/library.html#prepared">View prepared projects →</a></article>
         <article class="source-card"><span class="source-status status-review">CANDIDATE SOURCE</span><h3>SWE-bench</h3><p>Real issue-to-fix tasks with repository revisions and test environments. Docker execution is required for faithful evaluation.</p><a href="/library.html#swe-bench">Review dataset details →</a></article>
@@ -59,6 +71,6 @@
     </section>
     <section class="cta-panel wrap"><div><p class="eyebrow">START AN INVESTIGATION</p><h2>Make the evidence easy to inspect.</h2><p>Try the current Python workspace, then explore the cases and the limits of each result.</p></div><a class="button button-primary" href="/">Open SwC workspace <span aria-hidden="true">→</span></a></section>
   </main>
-  <footer class="site-footer wrap"><a class="site-brand" href="/home.html"><span class="brand-symbol" aria-hidden="true">↗</span><span><strong>SwC</strong><small>See What Changes</small></span></a><div class="footer-links"><a href="/library.html">Case library</a><a href="/help.html">Help centre</a><a href="https://github.com/gagankishoreint-glitch/SwC" target="_blank" rel="noopener noreferrer">GitHub</a></div><p>Evidence for investigation. Not a guarantee of correctness or safety.</p></footer>
+  <footer class="site-footer wrap"><a class="site-brand" href="/"><span class="brand-symbol" aria-hidden="true">↗</span><span><strong>SwC</strong><small>See What Changes</small></span></a><div class="footer-links"><a href="/library.html">Case library</a><a href="/help.html">Help centre</a><a href="https://github.com/gagankishoreint-glitch/SwC" target="_blank" rel="noopener noreferrer">GitHub</a></div><p>Evidence for investigation. Not a guarantee of correctness or safety.</p></footer>
 </body>
 </html>
