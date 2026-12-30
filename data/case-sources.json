@@ -1,0 +1,75 @@
+{
+  "catalog_version": "1.0.0",
+  "last_reviewed": "2026-12-30",
+  "notes": [
+    "A source listed as a candidate is not imported into SwC.",
+    "Benchmark tests are not ground-truth labels for every affected file.",
+    "Every imported case must pin revisions, tests, environment, provenance and applicable licences."
+  ],
+  "sources": [
+    {
+      "id": "swc-prepared-projects",
+      "name": "SwC prepared projects",
+      "upstream_url": "https://github.com/gagankishoreint-glitch/SwC/tree/main/web/examples",
+      "status": "available",
+      "execution": {
+        "supported_in_current_browser": true,
+        "requires_docker": false
+      },
+      "cases": [
+        {
+          "id": "cart_pricing",
+          "file_count": 5
+        },
+        {
+          "id": "date_formatting",
+          "file_count": 6
+        },
+        {
+          "id": "input_validation",
+          "file_count": 5
+        }
+      ]
+    },
+    {
+      "id": "swe-bench",
+      "name": "SWE-bench",
+      "upstream_url": "https://github.com/SWE-bench/SWE-bench",
+      "documentation_url": "https://www.swebench.com/SWE-bench/faq/",
+      "status": "candidate_not_imported",
+      "repository_license": "MIT",
+      "dataset_variants": [
+        {
+          "id": "full",
+          "published_task_count": 2294
+        },
+        {
+          "id": "lite",
+          "published_task_count": 300
+        },
+        {
+          "id": "verified",
+          "published_task_count": 500
+        }
+      ],
+      "execution": {
+        "supported_in_current_browser": false,
+        "requires_docker": true
+      },
+      "caveat": "A fail-to-pass test indicates issue resolution, not exhaustive file-level impact ground truth. Underlying repository licences must be checked."
+    },
+    {
+      "id": "bugsinpy",
+      "name": "BugsInPy",
+      "upstream_url": "https://github.com/soarsmu/BugsInPy",
+      "license_discussion_url": "https://github.com/soarsmu/BugsInPy/issues/94",
+      "status": "blocked_license_review",
+      "repository_license": "unknown",
+      "execution": {
+        "supported_in_current_browser": false,
+        "requires_docker": true
+      },
+      "caveat": "Do not redistribute cases or patches until the benchmark and underlying repository reuse terms are verified."
+    }
+  ]
+}

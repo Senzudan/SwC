@@ -94,9 +94,11 @@ def directives(value: str) -> dict[str, list[str]]:
 
 
 def test_page_policy_blocks_everything_except_its_own_assets(server):
-    status, headers, _ = get(server, "/")
-    assert status == 200
-    parsed = directives(policy(headers))
+    for path in ("/", "/index.html", "/home.html", "/library.html", "/help.html"):
+        status, headers, _ = get(server, path)
+        assert status == 200
+        parsed = directives(policy(headers))
+        assert policy(headers) == __import__("tools.serve_web", fromlist=["DOCUMENT_CSP"]).DOCUMENT_CSP
     assert parsed["default-src"] == ["'none'"]
     assert parsed["script-src"] == ["'self'"]
     assert parsed["worker-src"] == ["'self'"]
@@ -219,7 +221,7 @@ def test_cloudflare_pages_headers_match_static_server_policy():
     headers_file = (ROOT / "web" / "_headers").read_text(encoding="utf-8")
     from tools.serve_web import COMMON_HEADERS, DOCUMENT_CSP, LONG_CACHE, NO_STORE, WORKER_CSP
 
-    assert headers_file.count("Content-Security-Policy:") == 3
+    assert headers_file.count("Content-Security-Policy:") == 6
     assert "Content-Security-Policy: " + DOCUMENT_CSP in headers_file
     assert "Content-Security-Policy: " + WORKER_CSP in headers_file
     assert "frame-ancestors 'none'" in headers_file
@@ -240,13 +242,16 @@ def test_cloudflare_pages_headers_match_static_server_policy():
     assert blocks["/"] == ["Content-Security-Policy: " + DOCUMENT_CSP]
     assert blocks["/index.html"] == ["Content-Security-Policy: " + DOCUMENT_CSP]
     assert blocks["/worker.js"].count("Content-Security-Policy: " + WORKER_CSP) == 1
+    for page in ("/home.html", "/library.html", "/help.html"):
+        assert blocks[page] == ["Content-Security-Policy: " + DOCUMENT_CSP]
 
 
 def test_pages_build_outputs_headers_and_vendored_pyodide():
     manifest = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     assert manifest["scripts"]["build:pages"] == "sh tools/build_pages.sh"
     script = (ROOT / "tools" / "build_pages.sh").read_text(encoding="utf-8")
-    assert "npm install" in script
+    assert "npm ci" in script
+    assert "npm install" not in script
     assert "python3 tools/vendor_pyodide.py" in script
     assert "test -f web/_headers" in script
     assert "web/" in script

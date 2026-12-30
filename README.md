@@ -1,34 +1,38 @@
-# See What Changes
+# See What Changes (SwC)
 
-See What Changes (SwC) is a Python learning prototype. It asks learners to predict what a code change will do before running both versions and examining evidence. It has an eight-change challenge, a function comparison workspace, and a multi-file Whole project view.
+**See What Changes is an evidence-led Python change-impact investigation prototype.** It helps a reviewer keep four different things separate:
 
-## Start with the eight-change challenge
+- **OBSERVED** — behaviour actually recorded on the inputs that ran.
+- **LINKED** — a static source relationship resolved by the analyser.
+- **GUESSED** — a human or model prediction made before the evidence is revealed.
+- **UNKNOWN** — the available analysis cannot support a conclusion.
 
-The first screen is an eight-change challenge. Before running a comparison, choose **Same** or **Different**. One click locks the prediction and runs both versions. Progress and score remain visible as you work through the examples.
+SwC is not an AI code reviewer and does not certify a change as safe.
 
-The result appears in plain language first. Open **Details** for the seed, evaluations, runtime information, tested inputs and supporting evidence. “No difference found” means only that no difference appeared among the tested inputs; it is not proof that the functions are equivalent.
+## Explore the product
 
-The **Paste your own** tab compares old and new versions of one Python function. The **Whole project** tab lets you predict which files will behave differently in one of three prepared examples:
+- [Overview](web/home.html) — product purpose and workflow.
+- [Case library](web/library.html) — prepared examples and external benchmark source status.
+- [Help centre](web/help.html) — labels, evidence, dataset intake and troubleshooting.
+- [Workspace](web/index.html) — the current Python comparison prototype.
 
-- cart_pricing
-- date_formatting
-- input_validation
+## Current capabilities
 
-Whole-project output keeps static call-path analysis separate from observed behaviour. CHANGED, LINKED, UNKNOWN and NO CALL PATH describe the source graph. CHANGED, SAME and NOT EXERCISED describe only the prepared runtime inputs. A file can be linked and behave the same, or have no resolved link and still change when run.
+The browser workspace includes an eight-change prediction challenge, a comparison workspace for two standalone Python functions, and Whole project analysis over three prepared multi-file examples: cart_pricing, date_formatting and input_validation. It separates static call-path analysis from runtime event comparison for the prepared inputs.
 
-The prepared projects are teaching examples, not a benchmark of real-world bug fixes. They do not establish complete impact coverage.
+The public site also includes a SaaS-style overview, case library and Help Centre. These are static informational pages; they do not imply user accounts, persistence, billing, repository upload or external benchmark execution.
 
-## Implementations
+## Dataset status
 
-| | Docker-backed function app | Browser-based Pyodide prototype |
-| --- | --- | --- |
-| Code | src/swc/ | web/ |
-| Execution | Docker container per evaluation | Pyodide in a Web Worker |
-| Input generation | Hypothesis | Deterministic seeded generator and edge battery |
-| Interface | Local FastAPI app | Static web page |
-| Verification boundary | Docker-dependent tests and local runs | Node/jsdom and real Chromium checks |
+- SwC's three prepared multi-file examples are available in the browser prototype. They are synthetic teaching scenarios, not real-world bug-fix benchmark cases.
+- SWE-bench is a candidate source, not yet imported. The upstream harness uses Docker; each task and underlying repository licence must be checked.
+- BugsInPy is a research lead only. Its repository has an open licence-clarification issue, so SwC does not bundle or redistribute its cases.
 
-The browser path supports the Python standard library only. Unsupported imports or code requiring files, databases, additional packages or network access are reported as NOT TESTED. The two execution paths use different runtimes and input generators; their generated inputs are not directly comparable.
+See [docs/dataset-intake.md](docs/dataset-intake.md) and [data/case-sources.json](data/case-sources.json).
+
+## Evidence contract
+
+The first-pass evidence schema is in [schemas/evidence-record.schema.json](schemas/evidence-record.schema.json), with semantics in [docs/evidence-model.md](docs/evidence-model.md). The existing report engine has not yet been migrated to emit this schema as its canonical output.
 
 ## Run locally
 
@@ -57,10 +61,6 @@ Open http://127.0.0.1:8501.
 
 ## Build and verification
 
-The Pages build uses npm ci and the committed package-lock.json, then vendors and verifies the pinned Pyodide 0.27.8 runtime. Cloudflare Pages output is web/.
-
-Run the same checks used in GitHub Actions:
-
     npm ci
     npm audit --audit-level=high
     npm run build:pages
@@ -69,19 +69,23 @@ Run the same checks used in GitHub Actions:
     npm run verify:impact
     CHROME_PATH=/usr/bin/chromium npm run verify:browser
 
-The Python tests require Docker and the swc-python:phase0 image. The browser check requires a real Chromium binary; jsdom tests do not replace browser verification. GitHub Actions runs the dependency audit, build, Python suite, DOM smoke checks and real-browser verification on pull requests and pushes to main.
+The Python suite requires the Docker image swc-python:phase0. The browser check requires Chromium. The browser runner supports Python's standard library only and does not run arbitrary benchmark Docker tasks.
 
 ## Limitations
 
-- Prepared examples and the 30 pair cases in data/pairs/ are invented. They are not a real-world bug-fix benchmark.
-- Runtime results apply only to the inputs tried. SAME is not proof of equivalence; NOT EXERCISED means the prepared run did not enter that file.
-- Static analysis covers resolved call sites only. NO CALL PATH does not mean unaffected; unresolved dynamic behaviour may be labelled UNKNOWN.
-- The browser path supports the Python standard library only. Unsupported imports and dependencies are reported as NOT TESTED.
-- The in-browser worker lifecycle and network restrictions are not a formal isolation proof. The browser process hosting the page is still involved.
-- AI prediction is not evaluated. No model accuracy, reliability or complete-impact claim is made.
+- The three prepared projects are synthetic and do not constitute a real-world bug-fix benchmark.
+- Runtime results cover only the inputs tried. SAME is not proof of equivalence.
+- Static analysis covers resolved call sites and may not understand dynamic dispatch, callbacks, runtime injection or generated code.
+- NOT EXERCISED and NOT TESTED are not safety claims.
+- The in-browser worker and network restrictions are not a formal isolation proof.
+- AI predictions are not evaluated or calibrated.
+- Saved projects, repository upload, accounts, persistence and billing are not implemented.
+- The evidence schema is a proposed contract; the engine still emits its existing report format.
 
-## Product direction
+## Product hypothesis
 
-**Nobody should accept a change they don't understand.**
+Reviewers need to inspect the source of each claim about a change: what executed, what was statically linked, what was predicted and what remains unknown. SwC must validate whether that separation improves review accuracy without adding noise or overconfidence.
 
-The current product is a learning prototype: predict first, compare, and inspect evidence with its limitations. Course exercises, editor integration, and pull-request workflows are future directions, not current capabilities.
+## Research
+
+See [docs/research-evidence.md](docs/research-evidence.md) for the measured evidence, limitations and validation question.
