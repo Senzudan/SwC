@@ -654,7 +654,8 @@
     } else {
       recordChallengeAnswer(verdict, matched);
       content.append(el('p', 'scoreboard-value',
-        matched === null ? 'This prediction was not scored.' : matched ? 'your guess matched' : 'your guess did not match'));
+        matched === null ? 'no verdict to compare with — this prediction was not scored.'
+          : matched ? 'your guess matched' : 'your guess did not match'));
     }
 
     if (verdict === 'DIFFERENT' && result.tested_inputs && result.tested_inputs.length > 1) {
