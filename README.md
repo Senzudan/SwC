@@ -29,7 +29,7 @@ When a difference is found, the interface shows an input and both observed outco
 | Interface | Local FastAPI app | Static web page |
 | Verification boundary | Docker-dependent tests and local runs | Node/jsdom and runtime probes; real-browser checks pending |
 
-The two paths have different runtimes and input generators. Their generated inputs are not directly comparable. The `swc diff` prototype in `tools/swc_diff.py` reports static and observed information for prepared projects or two Git revisions; it is not part of the installed package.
+The browser path supports the Python standard library only; anything else is reported as `NOT TESTED`. The two paths have different runtimes and input generators. Their generated inputs are not directly comparable. The `swc diff` prototype in `tools/swc_diff.py` reports static and observed information for prepared projects or two Git revisions; it is not part of the installed package.
 
 ## Run locally
 
@@ -62,7 +62,24 @@ Open `http://127.0.0.1:8501`. These are local development instructions; no deplo
 
 ## Verification and limitations
 
-The README's previously recorded non-Docker result was **237 passed in 32.52s**, documented at commit `1ea4e93a5bf59a5d9b37f5a592185b3d1924a53c`. This is historical local verification recorded in the repository, not a fresh run for this documentation change and not a verified CI result at that SHA.
+The exact commit message at `1ea4e93a5bf59a5d9b37f5a592185b3d1924a53c` is:
+
+> Rename the static label to NO CALL PATH, and open the Impact view on the cart project
+
+That commit message records **no test count**. Its README content separately records the following historical checks and explicitly identifies checks that were not run:
+
+```text
+237 passed in 32.52s                   # eleven non-Docker suites, incl. Impact and swc diff
+18/18 page-logic checks                # tools/ui_smoke.mjs (jsdom, stubbed worker)
+33/33 impact DOM checks                # tools/impact_smoke.mjs (jsdom, real result document)
+3/3 impact parity                      # host CPython 3.11.2 vs Pyodide 3.12.7, audit hook on
+control 1 canary hit / 8 leaks         # tools/pyodide_probe.mjs, lockdown NOT applied
+locked  0 canary hits / 0 leaks        # same probe with lockdown applied, 11 probes blocked
+40/40 verdict agreement                # all 30 pairs + 10 holdout, 26 inputs each
+0 evidence disagreements               # 2,080 comparisons, host CPython 3.11 vs Pyodide 3.12.7
+```
+
+The same commit states that browser enforcement of the CSP on a real page with real Pyodide was **not executed** because no Chromium binary was available in the build environment, and that Docker isolation tests still needed Docker. These are historical repository-recorded results, not fresh verification for this documentation change.
 
 The recorded prototype checks also include 18/18 page-logic checks and 33/33 Impact DOM checks using jsdom, 3/3 host/Pyodide Impact parity checks, and 40/40 corpus verdict agreement. These results were documented at the same commit. **Real-browser checks are pending** and require user confirmation before being treated as complete; jsdom and Node checks are not real-browser verification.
 
@@ -71,6 +88,7 @@ The recorded prototype checks also include 18/18 page-logic checks and 33/33 Imp
 - Static analysis covers resolved call sites only. `NO CALL PATH` does not mean unaffected; unresolved dynamic behaviour may be labelled `UNKNOWN`.
 - AI prediction is **not evaluated**. No model accuracy or reliability claim is made.
 - The Docker and browser paths have different limitations. This project does not claim that either path is secure or guarantees protection against every hostile program.
+- The browser path supports the Python standard library only; unsupported imports are reported as `NOT TESTED`.
 - This repository does not claim a public deployment.
 
 ## Dataset caveats
