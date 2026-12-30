@@ -38,7 +38,6 @@
   const exampleSelect = document.getElementById('impact-example');
   const exampleNote = document.getElementById('impact-note');
   const fileFieldset = document.getElementById('impact-files');
-  const lockButton = document.getElementById('impact-lock');
   const runButton = document.getElementById('impact-run');
   const notice = document.getElementById('impact-notice');
   const resultPanel = document.getElementById('impact-result');
@@ -137,7 +136,6 @@
       populate(data.examples);
     } catch (error) {
       notice.textContent = `The prepared projects did not load: ${error && error.message ? error.message : error}`;
-      lockButton.disabled = true;
       runButton.disabled = true;
     }
   }
@@ -206,25 +204,11 @@
   function resetImpact(message) {
     lockedGuess = null;
     lockedFingerprint = null;
-    lockButton.disabled = !current;
-    runButton.disabled = true;
+    runButton.disabled = !current;
     resultPanel.hidden = true;
     resultPanel.replaceChildren();
     notice.textContent = message || '';
   }
-
-  lockButton.addEventListener('click', () => {
-    if (!current) return;
-    lockedGuess = selectedFiles();
-    lockedFingerprint = fingerprint();
-    lockButton.disabled = true;
-    runButton.disabled = false;
-    resultPanel.hidden = true;
-    resultPanel.replaceChildren();
-    notice.textContent = lockedGuess.length
-      ? `Guess locked: you expect ${lockedGuess.length} file${lockedGuess.length === 1 ? '' : 's'} to change behaviour.`
-      : 'Guess locked: you expect no file to change behaviour.';
-  });
 
   /* --------------------------------------------------------------- sandbox */
 
@@ -300,12 +284,15 @@
   runButton.addEventListener('click', async () => {
     if (busy || !current) return;
     if (!lockedGuess || lockedFingerprint !== fingerprint()) {
-      resetImpact('Your guess was cleared because the selection changed. Lock in a new guess.');
+      lockedGuess = selectedFiles();
+      lockedFingerprint = fingerprint();
+    }
+    if (lockedFingerprint !== fingerprint()) {
+      resetImpact('Your guess was cleared because the selection changed. Choose again and run.');
       return;
     }
     busy = true;
     runButton.disabled = true;
-    lockButton.disabled = true;
     resultPanel.hidden = true;
     resultPanel.replaceChildren();
     notice.textContent = 'Starting a clean Python runtime…';
@@ -327,7 +314,6 @@
     );
     busy = false;
     notice.textContent = '';
-    lockButton.disabled = true;
     runButton.disabled = false;
     render(outcome, Math.round(performance.now() - started));
   });

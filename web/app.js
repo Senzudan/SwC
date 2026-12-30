@@ -20,6 +20,8 @@
       new: 'def f(value: int):\n    return max(0, value)\n',
       functionName: 'f',
       intent: 'Clamp negative values to zero.',
+      fixedInputs: [[-1]],
+      explanation: 'The old version returns negative numbers unchanged, while the new version replaces them with zero. The engine shows a negative input where those results differ.'
     },
     unique: {
       label: 'Keep unique order',
@@ -27,6 +29,8 @@
       new: 'def f(items: list[int]):\n    return sorted(set(items))\n',
       functionName: 'f',
       intent: 'Remove duplicates while preserving the first-seen order.',
+      fixedInputs: [[[2, 1]]],
+      explanation: 'The old version keeps the items in their original order, while the new version sorts the unique values. An unsorted list makes the output difference visible.'
     },
     mutation: {
       label: 'Avoid input mutation',
@@ -34,6 +38,97 @@
       new: 'def f(items: list[int]):\n    return sorted(items)\n',
       functionName: 'f',
       intent: "Return sorted values without changing the caller's list.",
+      explanation: 'Both return a sorted list, but sort() changes its input while sorted() returns a new list. The comparison also checks whether the argument changed.',
+    },
+    noneFalsy: {
+      label: '== None vs a falsy check',
+      old: "def f(value: int):\n    if value == None:\n        return 'missing'\n    return 'value'\n",
+      new: "def f(value: int):\n    if not value:\n        return 'missing'\n    return 'value'\n",
+      functionName: 'f',
+      intent: 'Treat only None as missing.',
+      fixedInputs: [[0]],
+      explanation: 'Checking for None matches only the missing value, while a falsy check also matches 0 and other empty values. The shown input demonstrates where the results differ.',
+    },
+    dictGet: {
+      label: 'dict[key] vs .get()',
+      old: 'def f(data: dict[str, int], key: str):\n    return data[key]\n',
+      new: 'def f(data: dict[str, int], key: str):\n    return data.get(key)\n',
+      functionName: 'f',
+      intent: 'Return None when a key is missing.',
+      fixedInputs: [[{ answer: 42 }, 'missing']],
+      explanation: 'Indexing a missing key raises KeyError, while .get() returns None by default. The shown input demonstrates the exception-versus-value difference.',
+    },
+    division: {
+      label: '/ vs //',
+      old: 'def f(value: int):\n    return value / 2\n',
+      new: 'def f(value: int):\n    return value // 2\n',
+      functionName: 'f',
+      intent: 'Divide by two and keep a fractional result.',
+      fixedInputs: [[1]],
+      explanation: 'A single slash divides to a floating-point result, while a double slash floors to an integer here. Odd and negative values can make the numeric difference especially visible.',
+    },
+    slice: {
+      label: 'Slice off-by-one',
+      old: 'def f(items: list[int]):\n    return items[:-1]\n',
+      new: 'def f(items: list[int]):\n    return items[:]\n',
+      functionName: 'f',
+      intent: 'Return a copy of the full list.',
+      fixedInputs: [[ [1] ]],
+      explanation: 'The old slice drops the last item, while the new slice keeps every item. A one-item list makes the off-by-one difference obvious.',
+    },
+    sort: {
+      label: 'sort() vs sorted()',
+      old: 'def f(items: list[int]):\n    items.sort()\n    return items\n',
+      new: 'def f(items: list[int]):\n    return sorted(items)\n',
+      functionName: 'f',
+      intent: 'Return sorted values without changing the caller list.',
+      fixedInputs: [[[2, 1]]],
+      explanation: 'Both return a sorted list, but sort() changes its input while sorted() returns a new list. The comparison also checks whether the argument changed.',
+    },
+    copy: {
+      label: 'Shallow vs deep copy',
+      old: 'import copy\ndef f(items: list[list[int]]):\n    result = copy.copy(items)\n    result[0].append(2)\n    return result\n',
+      new: 'import copy\ndef f(items: list[list[int]]):\n    result = copy.deepcopy(items)\n    result[0].append(2)\n    return result\n',
+      functionName: 'f',
+      intent: 'Change a nested item without changing the caller data.',
+      fixedInputs: [[[[1]]]],
+      explanation: 'A shallow copy shares inner lists with the original, so the append changes the input too. A deep copy makes its own inner lists and leaves the input alone.',
+    },
+    copySame: {
+      label: 'Shallow vs deep copy, same output',
+      old: 'import copy\ndef f(items: list[list[int]]):\n    return copy.copy(items)\n',
+      new: 'import copy\ndef f(items: list[list[int]]):\n    return copy.deepcopy(items)\n',
+      functionName: 'f',
+      intent: 'Compare nested copy results without editing them.',
+      fixedInputs: [[[[1]]]],
+      explanation: 'Both copies contain the same nested values when nothing is edited. A shallow copy can still share inner lists if later code changes them.',
+    },
+    setOrder: {
+      label: 'set() can lose order',
+      old: 'def f(items: list[int]):\n    return list(dict.fromkeys(items))\n',
+      new: 'def f(items: list[int]):\n    return list(set(items))\n',
+      functionName: 'f',
+      intent: 'Remove duplicates while keeping first-seen order.',
+      fixedInputs: [[[2, 1]]],
+      explanation: 'dict.fromkeys keeps the first-seen order, while a set does not promise that order. The engine reports a difference only when its tested input actually shows one.',
+    },
+    widerExcept: {
+      label: 'A wider except clause',
+      old: 'def f(value):\n    try:\n        return value + 1\n    except ValueError:\n        return 0\n',
+      new: 'def f(value):\n    try:\n        return value + 1\n    except Exception:\n        return 0\n',
+      functionName: 'f',
+      intent: 'Show how a wider handler changes a TypeError into a return value.',
+      fixedInputs: [['x']],
+      explanation: 'The wider handler catches TypeError as well as ValueError, so it can turn an error into a return value. The shown non-number input demonstrates that difference.',
+    },
+    sameExcept: {
+      label: 'A wider except clause, no error raised',
+      old: 'def f(value: int):\n    try:\n        return value + 1\n    except ValueError:\n        return 0\n',
+      new: 'def f(value: int):\n    try:\n        return value + 1\n    except Exception:\n        return 0\n',
+      functionName: 'f',
+      intent: 'Show when widening an exception handler changes nothing.',
+      fixedInputs: [[1]],
+      explanation: 'The wider handler matters only if an exception happens, and these tested integers do not raise one. Both versions returned the same results for the inputs tried, which does not prove they always behave the same.',
     },
   };
 
@@ -42,20 +137,30 @@
   const SEED = 20250617;
   const MAX_EXAMPLES = 20;
   const WORKER_URL = '/worker.js';
+  const CHALLENGE_KEYS = [
+    'noneFalsy', 'dictGet', 'division', 'slice', 'sort', 'copySame', 'setOrder', 'sameExcept',
+  ];
 
   const oldCode = document.getElementById('old-code');
   const newCode = document.getElementById('new-code');
   const functionName = document.getElementById('function-name');
   const intent = document.getElementById('intent');
   const exampleSelect = document.getElementById('example');
-  const lockButton = document.getElementById('lock-guess');
   const runButton = document.getElementById('run');
+  const challengeAction = document.getElementById('challenge-action');
+  const challengeStatus = document.getElementById('challenge-status');
+  const copyChallengeButton = document.getElementById('copy-challenge-result');
+  const challengeCopyStatus = document.getElementById('challenge-copy-status');
   const notice = document.getElementById('notice');
   const resultPanel = document.getElementById('result');
 
   let lockedGuess = null;
   let lockedFingerprint = null;
   let busy = false;
+  let challenge = null;
+  let challengeRound = 0;
+  let challengeCorrect = 0;
+  let challengeText = '';
 
   /* ---------------------------------------------------------------- sandbox */
 
@@ -167,8 +272,7 @@
   function resetGuess(message) {
     lockedGuess = null;
     lockedFingerprint = null;
-    runButton.disabled = true;
-    lockButton.disabled = false;
+    runButton.disabled = false;
     clearResult();
     notice.textContent = message || '';
   }
@@ -178,6 +282,11 @@
   for (const field of [oldCode, newCode, functionName]) {
     field.addEventListener('input', () => {
       if (lockedGuess || !resultPanel.hidden) {
+        if (challenge) {
+          challenge.answers = challenge.answers.filter((answer) => answer.round !== challengeRound);
+          challenge.correct = challenge.answers.filter((answer) => answer.scored && answer.matched).length;
+          challengeCorrect = challenge.correct;
+        }
         resetGuess('The code changed, so your guess and any previous result were cleared.');
       }
     });
@@ -186,6 +295,7 @@
   function applyExample(key) {
     const example = EXAMPLES[key];
     if (!example) return;
+    exampleSelect.value = key;
     oldCode.value = example.old;
     newCode.value = example.new;
     functionName.value = example.functionName;
@@ -199,6 +309,14 @@
     option.textContent = example.label;
     exampleSelect.append(option);
   }
+  for (const key of CHALLENGE_KEYS) {
+    if (!exampleSelect.querySelector(`option[value="${key}"]`)) {
+      const option = document.createElement('option');
+      option.value = key;
+      option.textContent = EXAMPLES[key].label;
+      exampleSelect.append(option);
+    }
+  }
   exampleSelect.addEventListener('change', () => {
     if (exampleSelect.value === 'custom') {
       // Switching to "paste your own" keeps the text but clears the verdict, so a
@@ -211,29 +329,104 @@
   applyExample('clamp');
   exampleSelect.value = 'clamp';
 
-  lockButton.addEventListener('click', () => {
-    const selected = document.querySelector('input[name="guess"]:checked');
-    if (!selected) {
-      notice.textContent = 'Choose same behaviour or different first.';
+  function loadChallengeRound() {
+    const key = CHALLENGE_KEYS[challengeRound];
+    applyExample(key);
+    for (const radio of document.querySelectorAll('input[name="guess"]')) radio.checked = false;
+    challengeStatus.textContent = `Challenge ${challengeRound + 1} of ${CHALLENGE_KEYS.length}: make your guess before you run both versions.`;
+    challengeAction.textContent = 'Challenge mode';
+    copyChallengeButton.hidden = true;
+    challengeCopyStatus.textContent = '';
+  }
+
+  function startChallenge() {
+    challenge = { answers: [], correct: 0 };
+    challengeRound = 0;
+    challengeCorrect = 0;
+    challengeText = '';
+    exampleSelect.disabled = true;
+    challengeAction.textContent = 'Challenge in progress';
+    loadChallengeRound();
+  }
+
+  function recordChallengeAnswer(verdict, matched) {
+    if (!challenge || challenge.answers.some((answer) => answer.round === challengeRound)) return;
+    const example = EXAMPLES[CHALLENGE_KEYS[challengeRound]];
+    const guess = lockedGuess;
+    const scored = verdict !== 'NOT TESTED' && matched !== null;
+    const correct = scored && matched;
+    if (correct) challenge.correct += 1;
+    challenge.answers.push({
+      round: challengeRound,
+      label: example.label,
+      guess,
+      verdict,
+      matched: Boolean(correct),
+      scored,
+    });
+    challengeCorrect = challenge.correct;
+    challengeStatus.textContent = scored
+      ? `Challenge ${challengeRound + 1} of ${CHALLENGE_KEYS.length} recorded. Your score appears at the end.`
+      : `Challenge ${challengeRound + 1} was not scored because the code was not tested.`;
+    challengeAction.textContent = challengeRound === CHALLENGE_KEYS.length - 1
+      ? 'See final score'
+      : 'Next challenge';
+  }
+
+  challengeAction.addEventListener('click', () => {
+    if (!challenge) {
+      startChallenge();
       return;
     }
-    lockedGuess = selected.value;
-    lockedFingerprint = fingerprint();
-    lockButton.disabled = true;
-    runButton.disabled = false;
-    clearResult();
-    notice.textContent = 'Guess locked. Reveal what happened when you are ready.';
+    if (challenge.answers.length <= challengeRound) {
+      challengeStatus.textContent = 'Run this example before moving to the next challenge.';
+      return;
+    }
+    if (challengeRound < CHALLENGE_KEYS.length - 1) {
+      challengeRound += 1;
+      loadChallengeRound();
+      return;
+    }
+    challengeText = [
+      `Challenge score: ${challengeCorrect}/${challenge.answers.filter((answer) => answer.scored).length} scored`,
+      ...challenge.answers.map((answer, index) =>
+        `${index + 1}. ${answer.label}: guess ${answer.guess}; observed ${answer.verdict}; ${answer.scored ? (answer.matched ? 'correct' : 'incorrect') : 'not scored'}`),
+    ].join('\\n');
+    challengeStatus.replaceChildren();
+    const scored = challenge.answers.filter((answer) => answer.scored).length;
+    challengeStatus.append(el('span', 'challenge-score', `Final challenge score: ${challengeCorrect}/${scored} scored`));
+    challengeAction.textContent = 'Start challenge again';
+    exampleSelect.disabled = false;
+    challenge = null;
+    copyChallengeButton.hidden = false;
+  });
+
+  copyChallengeButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(challengeText);
+      challengeCopyStatus.textContent = 'Challenge result copied.';
+    } catch (error) {
+      challengeCopyStatus.textContent = 'Copy is unavailable in this browser.';
+    }
   });
 
   runButton.addEventListener('click', async () => {
     if (busy) return;
     if (!lockedGuess || lockedFingerprint !== fingerprint()) {
-      resetGuess('Your guess was cleared because the code changed. Lock in a new guess.');
+      const selected = document.querySelector('input[name="guess"]:checked');
+      if (!selected) {
+        notice.textContent = 'Choose same behaviour or different first.';
+        return;
+      }
+      lockedGuess = selected.value;
+      lockedFingerprint = fingerprint();
+    }
+    if (lockedFingerprint !== fingerprint()) {
+      resetGuess('Your guess was cleared because the code changed. Choose a new guess and run again.');
       return;
     }
     busy = true;
     runButton.disabled = true;
-    lockButton.disabled = true;
     clearResult();
     notice.textContent = 'Starting a clean Python runtime…';
 
@@ -244,6 +437,9 @@
         old: oldCode.value,
         new: newCode.value,
         function_name: functionName.value.trim(),
+        fixed_inputs: EXAMPLES[exampleSelect.value]
+          ? (EXAMPLES[exampleSelect.value].fixedInputs || [])
+          : [],
         seed: SEED,
         max_examples: MAX_EXAMPLES,
         budget_ms: ENGINE_BUDGET_MS,
@@ -260,7 +456,6 @@
 
     busy = false;
     notice.textContent = '';
-    lockButton.disabled = true;
     runButton.disabled = false;
     render(result);
   });
@@ -362,15 +557,26 @@
       ));
     }
 
+    const selectedExample = EXAMPLES[exampleSelect.value] || null;
+    const explanation = selectedExample
+      ? selectedExample.explanation
+      : 'Both functions ran on the same inputs. This result describes only what those tests observed, not every possible behavior.';
+    resultPanel.append(el('p', 'plain-explanation', explanation));
+    resultPanel.append(observedFlags(result));
+
     const matched = guessMatch(verdict);
-    const score = el('div', 'scoreboard');
-    score.append(el('span', 'scoreboard-label', 'You guessed'));
-    score.append(el('span', 'scoreboard-value', lockedGuess || 'nothing'));
-    score.append(el('span', 'scoreboard-label', 'Sandbox observed'));
-    score.append(el('span', 'scoreboard-value', observedLabel(verdict)));
-    score.append(el('span', matched === null ? 'verdict-note' : matched ? 'verdict-note good' : 'verdict-note bad',
-      matched === null ? 'no verdict to compare with' : matched ? 'your guess matched' : 'your guess did not match'));
-    resultPanel.append(score);
+    if (!challenge) {
+      const score = el('div', 'scoreboard');
+      score.append(el('span', 'scoreboard-label', 'You guessed'));
+      score.append(el('span', 'scoreboard-value', lockedGuess || 'nothing'));
+      score.append(el('span', 'scoreboard-label', 'Sandbox observed'));
+      score.append(el('span', 'scoreboard-value', observedLabel(verdict)));
+      score.append(el('span', matched === null ? 'verdict-note' : matched ? 'verdict-note good' : 'verdict-note bad',
+        matched === null ? 'no verdict to compare with' : matched ? 'your guess matched' : 'your guess did not match'));
+      resultPanel.append(score);
+    } else {
+      recordChallengeAnswer(verdict, matched);
+    }
 
     if (verdict === 'DIFFERENT' && result.tested_inputs && result.tested_inputs.length > 1) {
       resultPanel.append(testedDetails(result));
@@ -379,6 +585,62 @@
     }
 
     resultPanel.append(metaRow(result));
+  }
+
+  function observedFlags(result) {
+    const panel = el('section', 'observed-flags');
+    panel.append(el('h3', null, 'What the run observed'));
+    if (result.verdict === 'NOT TESTED') {
+      panel.append(el('p', null, 'Not tested: no observed behavior flags are available.'));
+      return panel;
+    }
+    if (result.verdict !== 'DIFFERENT') {
+      panel.append(el('p', null, `nothing found in ${result.inputs_tried || 0} inputs`));
+      panel.append(el('p', 'hint', 'This is not proof of equivalence or safety.'));
+      return panel;
+    }
+
+    const oldResult = result.old || {};
+    const newResult = result.new || {};
+    const input = (result.display && result.display.input) || formatInput(result.smallest_differing_input);
+    const flags = [];
+    if (oldResult.status !== 'exception' && newResult.status === 'exception') {
+      flags.push(['New exception', `${input}: old ${oldResult.status || 'unknown'}; new raised ${newResult.type || 'an exception'}.`]);
+    }
+    if (oldResult.status === 'exception' && newResult.status !== 'exception') {
+      flags.push(['Exception removed', `${input}: old raised ${oldResult.type || 'an exception'}; new ${newResult.status || 'unknown'}.`]);
+    }
+    if (oldResult.status === 'value' && newResult.status === 'value'
+      && oldResult.return_type && newResult.return_type
+      && oldResult.return_type !== newResult.return_type) {
+      flags.push(['Return type changed', `${input}: old ${oldResult.return_type}; new ${newResult.return_type}.`]);
+    }
+    if (typeof oldResult.mutated === 'boolean' && typeof newResult.mutated === 'boolean'
+      && oldResult.mutated !== newResult.mutated) {
+      flags.push(['Mutation changed', `${input}: old input ${oldResult.mutated ? 'changed' : 'unchanged'}; new input ${newResult.mutated ? 'changed' : 'unchanged'}.`]);
+    }
+    const oldValue = oldResult.value_repr === undefined ? JSON.stringify(oldResult.value) : oldResult.value_repr;
+    const newValue = newResult.value_repr === undefined ? JSON.stringify(newResult.value) : newResult.value_repr;
+    if ((oldResult.status === 'value' && newResult.status === 'value'
+      && (oldValue !== newValue || oldResult.stdout !== newResult.stdout))
+      || (oldResult.status === 'exception' && newResult.status === 'exception'
+        && (oldResult.type !== newResult.type || oldResult.message !== newResult.message
+          || oldResult.stdout !== newResult.stdout))) {
+      flags.push(['Output changed', `${input}: old ${outcomeLines(oldResult, result.display && result.display.old).join('; ')}; new ${outcomeLines(newResult, result.display && result.display.new).join('; ')}.`]);
+    }
+    if (!flags.length) {
+      panel.append(el('p', null, `nothing found in ${result.inputs_tried || 0} inputs`));
+      panel.append(el('p', 'hint', 'A difference was observed, but none of these specific flags explains it.'));
+      return panel;
+    }
+    const list = el('ul', 'observed-flag-list');
+    for (const [label, evidence] of flags) {
+      const item = el('li');
+      item.append(el('strong', null, `${label}: `), document.createTextNode(evidence));
+      list.append(item);
+    }
+    panel.append(list);
+    return panel;
   }
 
   function observedLabel(verdict) {
@@ -394,7 +656,7 @@
   function testedDetails(result) {
     const details = el('details', 'tested');
     const inputs = Array.isArray(result.tested_inputs) ? result.tested_inputs : [];
-    details.append(el('summary', null, `Inputs tried (${inputs.length}) and how they were generated`));
+    details.append(el('summary', null, `${inputs.length} inputs checked and how they were chosen`));
     if (result.strategy && result.strategy.length) {
       const list = el('ul', 'strategy');
       for (const entry of result.strategy) {
@@ -428,9 +690,8 @@
   function metaRow(result) {
     const meta = el('div', 'meta');
     const items = [];
-    items.push(`seed ${result.seed === undefined ? '—' : result.seed}`);
-    items.push(`${result.evaluations || result.inputs_tried || 0} evaluations`);
-    if (result.wall_ms !== undefined) items.push(`${(result.wall_ms / 1000).toFixed(1)} s wall clock`);
+    if (result.inputs_tried !== undefined) items.push(`${result.inputs_tried} inputs checked`);
+    if (result.wall_ms !== undefined) items.push(`${(result.wall_ms / 1000).toFixed(1)} s elapsed`);
     const runtime = result.sandbox && result.sandbox.runtime;
     if (runtime) items.push(`Python ${runtime.python} (Pyodide, WASM)`);
     const probe = result.sandbox && result.sandbox.network_probe;
