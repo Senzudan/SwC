@@ -1,1 +1,446 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"SwC evidence claim","type":"object","required":["claim_id","claim_type","subject","summary","provenance","analysis","evidence","limitations"],"properties":{"claim_id":{"type":"string"},"claim_type":{"enum":["OBSERVED","LINKED","GUESSED","UNKNOWN"]},"subject":{"type":"object","required":["path"],"properties":{"path":{"type":"string"},"symbol":{"type":"string"},"line_start":{"type":"integer"}}},"summary":{"type":"string"},"provenance":{"type":"object","required":["source_type","case_id"],"properties":{"source_type":{"enum":["prepared_example","git_revision","external_benchmark","uploaded_project"]},"case_id":{"type":"string"},"repository_url":{"type":"string"},"base_commit":{"type":"string"},"head_commit":{"type":"string"},"source_license":{"type":"string"}}},"analysis":{"type":"object","required":["method","tool","tool_version","created_at"],"properties":{"method":{"enum":["static_ast","runtime_trace","human_prediction","model_prediction","manual_review"]},"tool":{"type":"string"},"tool_version":{"type":"string"},"created_at":{"type":"string"}}},"evidence":{"type":"array","items":{"type":"object","required":["kind","detail"],"properties":{"kind":{"enum":["resolved_call","unresolved_call","runtime_call","runtime_return","runtime_exception","input_output","prediction","manual_note"]},"detail":{"type":"string"},"source_path":{"type":"string"},"source_line":{"type":"integer"},"target_symbol":{"type":"string"},"input_ref":{"type":"string"}}}},"execution":{"type":"object","properties":{"status":{"enum":["not_run","completed","failed","not_tested","not_exercised"]},"run_id":{"type":"string"},"runtime":{"type":"string"},"runtime_version":{"type":"string"},"input_count":{"type":"integer"},"input_digest":{"type":"string"}}},"prediction":{"type":"object","required":["actor","label","predicted_at"],"properties":{"actor":{"enum":["human","model"]},"label":{"enum":["SAME","DIFFERENT","AFFECTED","NOT_AFFECTED"]},"predicted_at":{"type":"string"},"model_id":{"type":"string"}}},"unknown_reason":{"type":"string"},"limitations":{"type":"array","items":{"type":"string"}}},"allOf":[{"if":{"properties":{"claim_type":{"const":"OBSERVED"}},"required":["claim_type"]},"then":{"required":["execution"],"properties":{"execution":{"required":["status","run_id","runtime","input_count"],"properties":{"status":{"const":"completed"},"input_count":{"minimum":1}}},"evidence":{"minItems":1}}}},{"if":{"properties":{"claim_type":{"const":"LINKED"}},"required":["claim_type"]},"then":{"properties":{"analysis":{"properties":{"method":{"const":"static_ast"}}},"evidence":{"minItems":1}}}},{"if":{"properties":{"claim_type":{"const":"GUESSED"}},"required":["claim_type"]},"then":{"required":["prediction"]}},{"if":{"properties":{"claim_type":{"const":"UNKNOWN"}},"required":["claim_type"]},"then":{"required":["unknown_reason"]}}]}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SwC evidence claim",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "claim_id",
+    "claim_type",
+    "subject",
+    "summary",
+    "provenance",
+    "analysis",
+    "evidence",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "claim_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim_type": {
+      "enum": [
+        "OBSERVED",
+        "LINKED",
+        "GUESSED",
+        "UNKNOWN"
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "line_start": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "source_type",
+        "case_id"
+      ],
+      "properties": {
+        "source_type": {
+          "enum": [
+            "prepared_example",
+            "git_revision",
+            "external_benchmark",
+            "uploaded_project"
+          ]
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repository_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "base_commit": {
+          "type": "string"
+        },
+        "head_commit": {
+          "type": "string"
+        },
+        "source_license": {
+          "type": "string"
+        }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "required": [
+        "method",
+        "tool",
+        "tool_version",
+        "created_at"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "static_ast",
+            "runtime_trace",
+            "human_prediction",
+            "model_prediction",
+            "manual_review"
+          ]
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "detail"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "resolved_call",
+              "unresolved_call",
+              "no_resolved_path",
+              "not_exercised",
+              "runtime_call",
+              "runtime_return",
+              "runtime_exception",
+              "input_output",
+              "prediction",
+              "manual_note"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_path": {
+            "type": "string"
+          },
+          "source_line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "target_symbol": {
+            "type": "string"
+          },
+          "input_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "not_run",
+            "completed",
+            "failed",
+            "not_tested",
+            "not_exercised"
+          ]
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "runtime_version": {
+          "type": "string"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "input_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "input_digest": {
+          "type": "string"
+        }
+      }
+    },
+    "prediction": {
+      "type": "object",
+      "required": [
+        "actor",
+        "label",
+        "predicted_at"
+      ],
+      "properties": {
+        "actor": {
+          "enum": [
+            "human",
+            "model"
+          ]
+        },
+        "label": {
+          "enum": [
+            "SAME",
+            "DIFFERENT",
+            "AFFECTED",
+            "NOT_AFFECTED"
+          ]
+        },
+        "predicted_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "model_id": {
+          "type": "string"
+        }
+      }
+    },
+    "unknown_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "claim_type": {
+            "const": "OBSERVED"
+          }
+        },
+        "required": [
+          "claim_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "execution"
+        ],
+        "properties": {
+          "analysis": {
+            "properties": {
+              "method": {
+                "const": "runtime_trace"
+              }
+            }
+          },
+          "execution": {
+            "required": [
+              "status",
+              "run_id",
+              "runtime",
+              "runtime_version",
+              "completed_at",
+              "input_count"
+            ],
+            "properties": {
+              "status": {
+                "const": "completed"
+              },
+              "input_count": {
+                "minimum": 1
+              }
+            }
+          },
+          "evidence": {
+            "minItems": 1,
+            "contains": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "input_output"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "minContains": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "claim_type": {
+            "const": "LINKED"
+          }
+        },
+        "required": [
+          "claim_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "analysis": {
+            "properties": {
+              "method": {
+                "const": "static_ast"
+              }
+            }
+          },
+          "evidence": {
+            "minItems": 1,
+            "contains": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "resolved_call"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "minContains": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "claim_type": {
+            "const": "GUESSED"
+          }
+        },
+        "required": [
+          "claim_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "prediction"
+        ],
+        "properties": {
+          "evidence": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "prediction"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "minContains": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "prediction": {
+                  "properties": {
+                    "actor": {
+                      "const": "human"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "prediction"
+              ]
+            },
+            "then": {
+              "properties": {
+                "analysis": {
+                  "properties": {
+                    "method": {
+                      "const": "human_prediction"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "prediction": {
+                  "properties": {
+                    "actor": {
+                      "const": "model"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "prediction"
+              ]
+            },
+            "then": {
+              "properties": {
+                "analysis": {
+                  "properties": {
+                    "method": {
+                      "const": "model_prediction"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "claim_type": {
+            "const": "UNKNOWN"
+          }
+        },
+        "required": [
+          "claim_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "unknown_reason"
+        ]
+      }
+    }
+  ]
+}
