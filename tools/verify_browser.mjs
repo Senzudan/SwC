@@ -344,7 +344,7 @@ try {
     await page.click('#challenge-action');
   }
   check('challenge score appears after all eight answers',
-    (await page.$eval('#challenge-status', (element) => element.innerText)).includes(`${challengeScored}/8 scored`));
+    (await page.$eval('#challenge-score', (element) => element.textContent)).includes(`${challengeScored} / ${challengeScored} correct`));
   await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => { window.__copiedChallenge = text; } }, configurable: true }); });
   await page.click('#copy-challenge-result');
   check('copy my result contains the final score', await page.evaluate(() => window.__copiedChallenge.includes('Challenge score:')));
@@ -361,7 +361,7 @@ try {
   ];
   for (const [name, old, newCode, expectedFlag] of flagCases) {
     const outcome = await runCase(page, { old, newCode });
-    const flags = await page.$eval('#result .observed-flags', (element) => element.innerText);
+    const flags = await page.$eval('#result .observed-flags', (element) => element.textContent);
     check(`flag case ${name}`, outcome.verdict === 'DIFFERENT' && flags.includes(expectedFlag) && flags.includes('f('), flags);
   }
 } finally {
