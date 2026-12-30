@@ -95,7 +95,7 @@ EXTRA_TYPES = {
 
 def policy_for(path: str) -> tuple[str | None, str]:
     """Return (content-security-policy, cache-control) for a request path."""
-    if path in {"/", "/index.html", "/home.html", "/library.html", "/help.html"}:
+    if path in {"/", "/index.html", "/home.html", "/workspace.html", "/library.html", "/help.html"}:
         return DOCUMENT_CSP, NO_STORE
     if path == "/worker.js":
         return WORKER_CSP, NO_STORE

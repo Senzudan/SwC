@@ -16,7 +16,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 const { JSDOM } = createRequire(import.meta.url)('jsdom');
 
-const html = readFileSync(resolve(root, 'web', 'index.html'), 'utf8');
+const html = readFileSync(resolve(root, 'web', 'workspace.html'), 'utf8');
 const appSource = readFileSync(resolve(root, 'web', 'app.js'), 'utf8');
 
 const results = [];
@@ -148,6 +148,19 @@ const NOT_TESTED = {
   const dom = startPage(factory);
   const { window } = dom;
   const runButton = window.document.getElementById('run');
+  const exampleSelect = window.document.getElementById('example');
+  exampleSelect.value = 'custom';
+  exampleSelect.dispatchEvent(new window.Event('change', { bubbles: true }));
+  check('choosing Paste your own clears both example textareas',
+    window.document.getElementById('old-code').value === ''
+    && window.document.getElementById('new-code').value === '');
+  check('custom-code guidance remains visible after selecting the option',
+    window.document.getElementById('notice').textContent.includes('Paste the complete function definition'));
+  exampleSelect.value = 'clamp';
+  exampleSelect.dispatchEvent(new window.Event('change', { bubbles: true }));
+  check('choosing a prepared example restores its code',
+    window.document.getElementById('old-code').value.includes('def f(value: int):')
+    && window.document.getElementById('new-code').value.includes('max(0, value)'));
 
   check('run is available before choosing a guess', runButton.disabled === false);
   lockGuess(window, 'different');

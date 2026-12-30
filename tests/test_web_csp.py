@@ -94,7 +94,7 @@ def directives(value: str) -> dict[str, list[str]]:
 
 
 def test_page_policy_blocks_everything_except_its_own_assets(server):
-    for path in ("/", "/index.html", "/home.html", "/library.html", "/help.html"):
+    for path in ("/", "/index.html", "/home.html", "/workspace.html", "/library.html", "/help.html"):
         status, headers, _ = get(server, path)
         assert status == 200
         parsed = directives(policy(headers))
@@ -221,7 +221,7 @@ def test_cloudflare_pages_headers_match_static_server_policy():
     headers_file = (ROOT / "web" / "_headers").read_text(encoding="utf-8")
     from tools.serve_web import COMMON_HEADERS, DOCUMENT_CSP, LONG_CACHE, NO_STORE, WORKER_CSP
 
-    assert headers_file.count("Content-Security-Policy:") == 6
+    assert headers_file.count("Content-Security-Policy:") == 7
     assert "Content-Security-Policy: " + DOCUMENT_CSP in headers_file
     assert "Content-Security-Policy: " + WORKER_CSP in headers_file
     assert "frame-ancestors 'none'" in headers_file
@@ -238,11 +238,11 @@ def test_cloudflare_pages_headers_match_static_server_policy():
             blocks[current] = []
         elif current and line.strip():
             blocks[current].append(line.strip())
-    assert "/" in blocks and "/index.html" in blocks
+    assert "/" in blocks and "/index.html" in blocks and "/workspace.html" in blocks
     assert blocks["/"] == ["Content-Security-Policy: " + DOCUMENT_CSP]
     assert blocks["/index.html"] == ["Content-Security-Policy: " + DOCUMENT_CSP]
     assert blocks["/worker.js"].count("Content-Security-Policy: " + WORKER_CSP) == 1
-    for page in ("/home.html", "/library.html", "/help.html"):
+    for page in ("/home.html", "/workspace.html", "/library.html", "/help.html"):
         assert blocks[page] == ["Content-Security-Policy: " + DOCUMENT_CSP]
 
 

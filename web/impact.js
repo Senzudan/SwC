@@ -44,6 +44,7 @@
   const notice = document.getElementById('impact-notice');
   const resultPanel = document.getElementById('impact-result');
 
+  const requestedProject = new URLSearchParams(window.location.search).get('project');
   let bundlePromise = null;
   let current = null;
   let lockedGuess = null;
@@ -185,7 +186,11 @@
       const found = examples.find((example) => example.key === exampleSelect.value);
       if (found) applyExample(found);
     });
-    applyExample(examples[0]);
+    const requested = examples.find((example) => example.key === requestedProject);
+    applyExample(requested || examples[0]);
+    if (requestedProject && !requested) {
+      notice.textContent = 'The requested project is not available. Showing the first prepared project instead.';
+    }
   }
 
   function applyExample(example) {
@@ -524,6 +529,7 @@
     return meta;
   }
 
-  /* The challenge is the primary experience; the other views are secondary. */
-  selectView('challenge');
+  // A case-library link can open the Whole project view on its selected example.
+  // The ordinary workspace URL still opens the guided challenge first.
+  selectView(requestedProject ? 'impact' : 'challenge');
 })();

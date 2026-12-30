@@ -51,11 +51,18 @@ button:disabled { cursor: not-allowed; opacity: .5; }
   flex: 0 0 36px;
   color: var(--ink);
 }
+.brand-text { display: grid; gap: 1px; }
 .wordmark {
   color: var(--ink);
   font-size: 19px;
   font-weight: 750;
   letter-spacing: -.055em;
+}
+.brand-caption {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 550;
+  letter-spacing: 0;
 }
 
 .intro {
@@ -76,6 +83,25 @@ button:disabled { cursor: not-allowed; opacity: .5; }
   color: var(--muted);
   font-size: clamp(1.05rem, 2.2vw, 1.25rem);
   line-height: 1.5;
+}
+.beginner-note, .field-help {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.6;
+}
+.guess-explainer {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.code-caption {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 450;
 }
 
 .challenge-card, .editor-card, .project-card {
@@ -413,6 +439,27 @@ select, input:not([type=radio]):not([type=checkbox]) {
 .guess-field-wide .choice { display: flex; align-items: center; gap: 8px; color: var(--ink); }
 .guess-field-wide input { width: auto; min-height: auto; accent-color: var(--accent); }
 .project-note { margin: 12px 0 0; font-size: .92rem; }
+.project-vocabulary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 22px;
+}
+.vocabulary-group {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.vocabulary-group h2 { margin: 0 0 8px; font-size: 1rem; }
+.vocabulary-group h2 span { display: block; margin-top: 3px; color: var(--muted); font-size: .72rem; font-weight: 500; }
+.vocabulary-group p, .vocabulary-group li { color: var(--muted); font-size: .82rem; line-height: 1.6; }
+.vocabulary-group ul { margin: 8px 0 0; padding-left: 18px; }
+.vocabulary-group li { margin: 6px 0; }
+.vocabulary-group strong { color: var(--ink); }
+.vocabulary-limit { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+@media (max-width: 680px) { .project-vocabulary { grid-template-columns: 1fr; } .vocabulary-limit { grid-column: auto; } }
 .project-hint { margin: 14px 0 18px; font-size: .88rem; }
 .button-primary {
   min-height: 48px;

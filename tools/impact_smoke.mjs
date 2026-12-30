@@ -20,7 +20,7 @@ const root = resolve(here, '..');
 const { JSDOM } = createRequire(import.meta.url)('jsdom');
 const python = process.env.SWC_PYTHON || 'python3';
 
-const html = readFileSync(resolve(root, 'web', 'index.html'), 'utf8');
+const html = readFileSync(resolve(root, 'web', 'workspace.html'), 'utf8');
 const appSource = readFileSync(resolve(root, 'web', 'app.js'), 'utf8');
 const impactSource = readFileSync(resolve(root, 'web', 'impact.js'), 'utf8');
 const bundlePath = resolve(root, 'web', 'examples', 'index.json');

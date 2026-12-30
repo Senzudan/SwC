@@ -332,9 +332,12 @@
   }
   exampleSelect.addEventListener('change', () => {
     if (exampleSelect.value === 'custom') {
-      // Switching to "paste your own" keeps the text but clears the verdict, so a
-      // result can never sit above code it was not produced from.
-      resetGuess('');
+      // Do not leave a built-in example in fields labelled as the user's own code.
+      oldCode.value = '';
+      newCode.value = '';
+      functionName.value = 'f';
+      intent.value = '';
+      resetGuess('Paste the complete function definition in both boxes. Use the same function name in each version; the example format is shown above.');
       return;
     }
     applyExample(exampleSelect.value);
