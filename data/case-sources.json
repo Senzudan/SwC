@@ -1,10 +1,12 @@
 {
-  "catalog_version": "1.0.0",
+  "catalog_version": "1.1.0",
   "last_reviewed": "2026-12-30",
   "notes": [
-    "A source listed as a candidate is not imported into SwC.",
-    "Benchmark tests are not ground-truth labels for every affected file.",
-    "Every imported case must pin revisions, tests, environment, provenance and applicable licences."
+    "Only sources explicitly marked available are currently imported into SwC.",
+    "A benchmark repository licence does not automatically relicense the code, tests, patches or issue content of underlying projects.",
+    "Bug-fix test outcomes are not complete ground-truth labels for every file whose behaviour may be affected.",
+    "External sources remain metadata-only until immutable revisions, source-level rights, environments and intended use have been reviewed.",
+    "Do not commit raw benchmark archives, repository snapshots or large derived datasets to this public Git repository."
   ],
   "sources": [
     {
@@ -12,9 +14,22 @@
       "name": "SwC prepared projects",
       "upstream_url": "https://github.com/gagankishoreint-glitch/SwC/tree/main/web/examples",
       "status": "available",
+      "granularity": "synthetic_multi_file_project",
+      "language": [
+        "Python"
+      ],
+      "published_units": 3,
+      "project_count": 3,
+      "rights": {
+        "dataset_repository_license_status": "first_party",
+        "dataset_repository_license": "SwC repository terms",
+        "underlying_project_license_status": "not_applicable",
+        "reuse_decision": "available_first_party"
+      },
       "execution": {
         "supported_in_current_browser": true,
-        "requires_docker": false
+        "requires_docker": false,
+        "imported_into_swc": true
       },
       "cases": [
         {
@@ -29,15 +44,22 @@
           "id": "input_validation",
           "file_count": 5
         }
-      ]
+      ],
+      "caveat": "Synthetic teaching examples; not real-world bug-fix benchmarks."
     },
     {
       "id": "swe-bench",
       "name": "SWE-bench",
       "upstream_url": "https://github.com/SWE-bench/SWE-bench",
-      "documentation_url": "https://www.swebench.com/SWE-bench/faq/",
+      "documentation_url": "https://www.swebench.com/SWE-bench/reference/cli/",
       "status": "candidate_not_imported",
-      "repository_license": "MIT",
+      "granularity": "issue_patch_project_tests",
+      "language": [
+        "Python",
+        "other variants"
+      ],
+      "published_units": 2294,
+      "project_count": 12,
       "dataset_variants": [
         {
           "id": "full",
@@ -50,13 +72,151 @@
         {
           "id": "verified",
           "published_task_count": 500
+        },
+        {
+          "id": "multilingual",
+          "published_task_count": 300
+        },
+        {
+          "id": "multimodal-v2",
+          "published_task_count": 480
         }
       ],
+      "rights": {
+        "dataset_repository_license_status": "repository_mit",
+        "dataset_repository_license": "MIT",
+        "underlying_project_license_status": "per_repository_review_required",
+        "reuse_decision": "metadata_only"
+      },
       "execution": {
         "supported_in_current_browser": false,
-        "requires_docker": true
+        "requires_docker": true,
+        "imported_into_swc": false
       },
-      "caveat": "A fail-to-pass test indicates issue resolution, not exhaustive file-level impact ground truth. Underlying repository licences must be checked."
+      "caveat": "Strong first task-level candidate. Select a small Python-only subset and review each project licence. Fail-to-pass tests are not a complete file-level impact map."
+    },
+    {
+      "id": "pybughive",
+      "name": "PyBugHive",
+      "upstream_url": "https://github.com/pybughive/pybughive",
+      "documentation_url": "https://pybughive.github.io/",
+      "status": "candidate_not_imported",
+      "granularity": "manually_validated_reproducible_project_bug",
+      "language": [
+        "Python"
+      ],
+      "published_units": 149,
+      "project_count": 11,
+      "rights": {
+        "dataset_repository_license_status": "not_declared",
+        "dataset_repository_license": "unknown",
+        "underlying_project_license_status": "per_repository_review_required",
+        "reuse_decision": "metadata_only_until_rights_clarified"
+      },
+      "execution": {
+        "supported_in_current_browser": false,
+        "requires_docker": true,
+        "imported_into_swc": false
+      },
+      "caveat": "Manually validated reproducible bugs with patches and tests. GitHub currently shows no repository licence; do not copy its dataset, code or patches until rights are clarified."
+    },
+    {
+      "id": "pyresbugs",
+      "name": "PyResBugs",
+      "upstream_url": "https://github.com/dessertlab/PyResBugs",
+      "status": "candidate_not_imported",
+      "granularity": "residual_buggy_fixed_snippet_pair",
+      "language": [
+        "Python"
+      ],
+      "published_units": 5007,
+      "project_count": null,
+      "rights": {
+        "dataset_repository_license_status": "repository_mit",
+        "dataset_repository_license": "MIT",
+        "underlying_project_license_status": "per_repository_review_required",
+        "reuse_decision": "metadata_only_until_source_rights_checked"
+      },
+      "execution": {
+        "supported_in_current_browser": false,
+        "requires_docker": false,
+        "imported_into_swc": false
+      },
+      "caveat": "Useful supplementary snippet-level fault corpus; not a multi-file project benchmark or file-level impact ground truth."
+    },
+    {
+      "id": "aifaultbench",
+      "name": "AIFaultBench",
+      "upstream_url": "https://huggingface.co/datasets/mehilshah/AIFaultBench",
+      "documentation_url": "https://zenodo.org/records/21782307",
+      "status": "candidate_not_imported",
+      "granularity": "reproducible_ai_software_fault_case",
+      "language": [
+        "Python",
+        "other"
+      ],
+      "published_units": 774,
+      "project_count": null,
+      "rights": {
+        "dataset_repository_license_status": "package_cc_by_4_0",
+        "dataset_repository_license": "CC-BY-4.0",
+        "underlying_project_license_status": "per_repository_review_required",
+        "reuse_decision": "metadata_only_until_source_rights_checked"
+      },
+      "execution": {
+        "supported_in_current_browser": false,
+        "requires_docker": true,
+        "imported_into_swc": false
+      },
+      "caveat": "Potential later AI-software reliability track. Package licence does not override original source-repository and issue licences."
+    },
+    {
+      "id": "pytracebugs",
+      "name": "PyTraceBugs",
+      "upstream_url": "https://github.com/acheshkov/pytracebugs",
+      "status": "candidate_not_imported",
+      "granularity": "buggy_stable_function_snippet",
+      "language": [
+        "Python"
+      ],
+      "published_units": null,
+      "project_count": null,
+      "rights": {
+        "dataset_repository_license_status": "repository_mit",
+        "dataset_repository_license": "MIT",
+        "underlying_project_license_status": "per_repository_review_required",
+        "reuse_decision": "metadata_only_until_archive_and_source_rights_checked"
+      },
+      "execution": {
+        "supported_in_current_browser": false,
+        "requires_docker": false,
+        "imported_into_swc": false
+      },
+      "caveat": "Supplementary function-level classification data; does not provide whole-project call paths or reproducible repository tests."
+    },
+    {
+      "id": "exception-handling-bugs",
+      "name": "Exception Handling Bugs in Python",
+      "upstream_url": "https://github.com/exception-handling/exception-handling-bugs",
+      "status": "candidate_not_imported",
+      "granularity": "domain_specific_bug_and_fix_records",
+      "language": [
+        "Python"
+      ],
+      "published_units": null,
+      "project_count": null,
+      "rights": {
+        "dataset_repository_license_status": "not_declared",
+        "dataset_repository_license": "unknown",
+        "underlying_project_license_status": "per_repository_review_required",
+        "reuse_decision": "metadata_only_until_rights_clarified"
+      },
+      "execution": {
+        "supported_in_current_browser": false,
+        "requires_docker": false,
+        "imported_into_swc": false
+      },
+      "caveat": "Domain-specific bug/fix and taxonomy data; repository metadata currently does not show a declared licence."
     },
     {
       "id": "bugsinpy",
@@ -64,12 +224,24 @@
       "upstream_url": "https://github.com/soarsmu/BugsInPy",
       "license_discussion_url": "https://github.com/soarsmu/BugsInPy/issues/94",
       "status": "blocked_license_review",
-      "repository_license": "unknown",
+      "granularity": "reproducible_project_bug_case",
+      "language": [
+        "Python"
+      ],
+      "published_units": null,
+      "project_count": null,
+      "rights": {
+        "dataset_repository_license_status": "not_declared",
+        "dataset_repository_license": "unknown",
+        "underlying_project_license_status": "per_repository_review_required",
+        "reuse_decision": "blocked"
+      },
       "execution": {
         "supported_in_current_browser": false,
-        "requires_docker": true
+        "requires_docker": true,
+        "imported_into_swc": false
       },
-      "caveat": "Do not redistribute cases or patches until the benchmark and underlying repository reuse terms are verified."
+      "caveat": "Upstream licence clarification remains open. Do not bundle, mirror or redistribute cases or patches until benchmark and underlying project reuse terms are verified."
     }
   ]
 }
