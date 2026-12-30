@@ -111,7 +111,7 @@ def test_the_impact_view_also_terminates_its_worker():
 def test_the_impact_view_never_claims_complete_coverage():
     for text in (INDEX, IMPACT):
         assert "not complete impact coverage" in text
-    for label in ("CHANGED", "LINKED", "UNKNOWN", "UNAFFECTED", "NOT EXERCISED"):
+    for label in ("CHANGED", "LINKED", "UNKNOWN", "NO CALL PATH", "NOT EXERCISED"):
         assert label in INDEX, label
     assert "Reachable is not the same as affected" in INDEX
     assert "Reachability is not impact" in IMPACT
@@ -124,7 +124,7 @@ def test_the_impact_page_renders_only_what_the_engine_computed():
     assert "staticChip(file.static)" in IMPACT
     assert "observedChip(file.observed)" in IMPACT
     for field in ("first_difference", "inputs_differing", "linked_but_unaffected",
-                  "unaffected_but_observed_changed"):
+                  "no_call_path_but_observed_changed"):
         assert field in IMPACT, field
 
 

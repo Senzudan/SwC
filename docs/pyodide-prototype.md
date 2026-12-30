@@ -154,7 +154,7 @@ one-worker-per-run rule; the worker gains one message type that calls
 `swc_project.impact_json` instead of `swc_engine.compare_json`.
 
 The analysis and its limits are documented in `docs/impact-view.md`. In short:
-Python's `ast` produces a `CHANGED`/`LINKED`/`UNKNOWN`/`UNAFFECTED` label per file
+Python's `ast` produces a `CHANGED`/`LINKED`/`UNKNOWN`/`NO CALL PATH` label per file
 from resolved call sites, `sys.settrace` records every call/return/exception per file
 while both versions run on the prepared inputs, and the page shows both answers with
 one prepared case where they disagree in each direction. Coverage is partial by

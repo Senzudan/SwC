@@ -7,7 +7,8 @@ See What Changes is a local teaching prototype for understanding what a Python f
 - Offers three built-in examples or accepts pasted old and new Python functions.
 - Collects the learner's guess before comparison; editing code clears the guess and prior result.
 - Shows `DIFFERENT` with an input and both observed outputs, or `No difference found in N tries.`
-- A second **Impact** view runs three prepared multi-file projects: the learner guesses which files change behaviour, then sees the `ast` call graph (`CHANGED` / `LINKED` / `UNKNOWN` / `UNAFFECTED`) next to what the sandbox observed per file (`CHANGED` / `SAME` / `NOT EXERCISED`). Coverage there is explicitly partial; see `docs/impact-view.md`.
+- A second **Impact** view opens on the `cart_pricing` project, then runs three prepared multi-file projects: the learner guesses which files change behaviour, then sees the `ast` call graph (`CHANGED` / `LINKED` / `UNKNOWN` / `NO CALL PATH`) next to what the sandbox observed per file (`CHANGED` / `SAME` / `NOT EXERCISED`). Coverage there is explicitly partial; see `docs/impact-view.md`.
+- A `swc diff` command prints the same two answers for one prepared project or for two git revisions, and can write the report as JSON. It is a prototype script in `tools/`, not part of the installed package; see `docs/impact-view.md`.
 - Runs submitted code only through Docker containers with `--network none`, a read-only filesystem, non-root UID, memory/process limits, and a five-second timeout.
 - The outer FastAPI app runs on the host at `127.0.0.1`; it does not run in an outer container or mount a Docker socket. Do not expose it publicly.
 
@@ -46,7 +47,9 @@ python -m pytest tests/test_engine_contract.py tests/test_engine_parity.py \
                  tests/test_web_csp.py tests/test_web_assets.py \
                  tests/test_guard_host.py tests/test_web_runtime.py \
                  tests/test_app_state.py \
-                 tests/test_impact_analysis.py tests/test_impact_examples.py -q
+                 tests/test_impact_analysis.py tests/test_impact_examples.py \
+                 tests/test_swc_diff_static.py tests/test_swc_diff_report.py \
+                 tests/test_swc_diff_git.py -q
 python tools/run_differential.py     # rewrites docs/pyodide-differential-report.md
 python3 tools/build_impact_examples.py   # rewrites web/examples/index.json
 ```
@@ -54,7 +57,7 @@ python3 tools/build_impact_examples.py   # rewrites web/examples/index.json
 Measured on this branch, in the environment described below:
 
 ```text
-215 passed in 29.16s                   # nine non-Docker suites, including the Impact view
+237 passed in 32.52s                   # eleven non-Docker suites, incl. Impact and swc diff
 18/18 page-logic checks                # tools/ui_smoke.mjs (jsdom, stubbed worker)
 33/33 impact DOM checks                # tools/impact_smoke.mjs (jsdom, real result document)
 3/3 impact parity                      # host CPython 3.11.2 vs Pyodide 3.12.7, audit hook on
@@ -75,10 +78,13 @@ locked  0 canary hits / 0 leaks        # same probe with lockdown applied, 11 pr
 | Page logic: guess gate, three verdicts, 6 s timeout termination, one worker per run | executed, pass (jsdom) |
 | All 40 corpus cases, both implementations, every evidence field diffed | executed, 0 disagreements |
 | Impact: static labels and observed labels match the prepared claims in all three projects | executed, pass |
-| Impact: the linked-but-unaffected case (`badge.py`) is linked, entered and unchanged | executed, pass |
+| Impact: the linked-but-observed-unchanged case (`badge.py`) is linked, entered and unchanged | executed, pass |
 | Impact: analysis and traces identical in Pyodide and on host CPython, under lockdown | executed, 3/3 projects |
 | Impact: `web/worker.js` runs the impact request with `postMessage`/`importScripts`/`fetch` shimmed | executed, pass (Node, not a browser) |
 | Impact: page logic (tabs, bundle fetch, guess gate, 12 s terminate-on-timeout) | executed, pass (jsdom) |
+| Impact: `swc diff` reports the same labels in host CPython and in Pyodide, exits 1 on `--fail-on-observed` | executed, pass |
+| `swc diff` in git mode (changed function, whitespace-only commit, deleted module) | executed, pass on a throwaway two-commit repository |
+| `swc diff` parity with the Docker path | **not claimed** — the command has no Docker runner |
 | **Browser enforcement of the CSP on a real page with real Pyodide** | **not executed** — no Chromium binary was available in the build environment; `tools/verify_browser.mjs` is ready and must pass before any announcement |
 | Container isolation (read-only FS, memory/pids, capabilities) | not applicable to this path; unchanged Docker tests still need Docker |
 

@@ -10,13 +10,17 @@ Two independent answers, kept visibly separate:
     - ``LINKED``     — a fully resolved call path from this file reaches a changed function
     - ``UNKNOWN``    — a call path leads into something that cannot be resolved
                        (``getattr`` dispatch, dispatch tables, callbacks, computed calls)
-    - ``UNAFFECTED`` — every call was resolved and none reaches a change
+    - ``NO CALL PATH`` — every call was resolved and none reaches a change
 
 * **Observed (runtime)**: for each prepared input the entry point is executed
   against the old and the new project with ``sys.settrace`` recording every call,
   return and exception of every function in every file. A file is ``CHANGED`` if
   any of those records differ, ``SAME`` if it was entered and they never did, and
   ``NOT EXERCISED`` if no run entered it.
+
+``NO CALL PATH`` describes the call sites the analyser could resolve. It is not a
+claim that the file is unaffected: a file with no call path to the change can still
+be observed to change, because its arguments moved.
 
 Static reachability is a claim about call sites. Observation is a claim about the
 inputs that were tried. Neither is a claim of complete coverage, and the two
@@ -39,7 +43,16 @@ PROJECT_PREFIX = "<swc-project>:"
 MAX_EVENTS_PER_MODULE = 300
 MAX_REPORTED_PATHS = 3
 MAX_PATHS_SCANNED = 200
-STATIC_LABELS = ("CHANGED", "LINKED", "UNKNOWN", "UNAFFECTED")
+# "NO CALL PATH", not "UNAFFECTED": the label reports what the analyser could see,
+# and the absence of a call path is not evidence that a file is unaffected.
+STATIC_LABELS = ("CHANGED", "LINKED", "UNKNOWN", "NO CALL PATH")
+# Prepared claims are keyed by slug, so a label with spaces keeps a stable key.
+STATIC_SLUGS = {
+    "CHANGED": "changed",
+    "LINKED": "linked",
+    "UNKNOWN": "unknown",
+    "NO CALL PATH": "no_call_path",
+}
 OBSERVED_LABELS = ("CHANGED", "SAME", "NOT EXERCISED")
 
 _DYNAMIC_BUILTINS = {
@@ -52,7 +65,10 @@ LIMITS = [
     "Static reachability follows resolved call sites only. Dynamic dispatch, "
     "callbacks, getattr, dispatch tables, decorators, monkeypatching, importlib "
     "and generated code are left unresolved and reported as UNKNOWN, never as "
-    "UNAFFECTED.",
+    "NO CALL PATH.",
+    "NO CALL PATH means no resolved call site reaches the change. It does not mean "
+    "the file is unaffected: a file with no call path can still behave differently "
+    "because its arguments moved.",
     "LINKED means a call path exists in the source. It does not mean the behaviour "
     "changes; one linked file below is observed unchanged.",
     "Method calls on values whose type the analyser does not know (value.strip(), "
@@ -374,6 +390,28 @@ def _stems(files: dict[str, str]) -> dict[str, str]:
     return {_stem(name): source for name, source in files.items()}
 
 
+def import_edges(files: dict[str, str]) -> dict[str, list[str]]:
+    """Project-internal import edges, from the same AST pass the labels use.
+
+    ``{"cart.py": ["pricing.py"]}`` means cart imports pricing. Kept as its own
+    function because an import is not a call: the call graph above answers
+    "which function reaches the change", this answers "which module mentions it".
+    Only project-internal imports are returned; standard-library and third-party
+    imports are not part of the graph.
+    """
+    model = _Model(_stems(files))
+    # Report real file names, not the stems the model works in.
+    name_of = {_stem(name): name for name in files}
+    edges: dict[str, list[str]] = {}
+    for stem in model.files:
+        targets = set()
+        for entry in model.imports.get(stem, {}).values():
+            if entry[0] in {"module", "symbol"} and entry[1] in model.files:
+                targets.add(entry[1])
+        edges[name_of[stem]] = [name_of[target] for target in sorted(targets, key=name_of.get)]
+    return edges
+
+
 def analyse(old_files: dict[str, str], new_files: dict[str, str]) -> dict[str, Any]:
     """Static impact: changed functions, resolved callers, and where resolution stops."""
     old_model = _Model(_stems(old_files))
@@ -385,7 +423,7 @@ def analyse(old_files: dict[str, str], new_files: dict[str, str]) -> dict[str, A
     for module in sorted(set(old_model.files) | set(new_model.files)):
         per_file[module] = {
             "name": f"{module}.py",
-            "static": "UNAFFECTED",
+            "static": "NO CALL PATH",
             "changed_functions": [],
             "changed_functions_detail": [],
             "module_level_changed": module in changed_modules,
@@ -443,10 +481,10 @@ def analyse(old_files: dict[str, str], new_files: dict[str, str]) -> dict[str, A
                 })
         for module, entry in per_file.items():
             if any(item["version"] == model_label for item in entry["paths"]):
-                if entry["static"] in {"UNAFFECTED", "UNKNOWN"}:
+                if entry["static"] in {"NO CALL PATH", "UNKNOWN"}:
                     entry["static"] = "LINKED"
             elif any(item["version"] == model_label for item in entry["unresolved"]):
-                if entry["static"] == "UNAFFECTED":
+                if entry["static"] == "NO CALL PATH":
                     entry["static"] = "UNKNOWN"
 
     for module, entry in per_file.items():
@@ -805,9 +843,9 @@ def impact(
                 entry_["name"] for entry_ in files
                 if entry_["static"] == "LINKED" and entry_["observed"] == "SAME"
             ],
-            "unaffected_but_observed_changed": [
+            "no_call_path_but_observed_changed": [
                 entry_["name"] for entry_ in files
-                if entry_["static"] == "UNAFFECTED" and entry_["observed"] == "CHANGED"
+                if entry_["static"] == "NO CALL PATH" and entry_["observed"] == "CHANGED"
             ],
             "unchanged_sources_observed_changed": [
                 entry_["name"] for entry_ in files

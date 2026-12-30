@@ -77,7 +77,7 @@
     CHANGED: 'chip-changed',
     LINKED: 'chip-linked',
     UNKNOWN: 'chip-unknown',
-    UNAFFECTED: 'chip-unaffected',
+    'NO CALL PATH': 'chip-no-call-path',
   };
   const OBSERVED_CHIPS = {
     CHANGED: 'chip-observed',
@@ -431,7 +431,7 @@
       ));
       resultPanel.append(callout);
     }
-    for (const name of data.summary.unaffected_but_observed_changed || []) {
+    for (const name of data.summary.no_call_path_but_observed_changed || []) {
       const callout = el('div', 'callout');
       callout.append(el('strong', null, 'No call path, still different. '));
       callout.append(document.createTextNode(
